@@ -118,9 +118,41 @@ const loadKpis = (data) => {
 const loadLogs = (data) => {
   const containerElement = document.querySelector("#logsSection")
   let html = ""
-
+  let i = 0
   data.forEach(log => {
-     html += `
+    console.log(log)
+    const stacktrace = !log.stacktrace ? "" : `
+      <div id="button-${i}" class="flex gap-1 text-sm items-center pt-1 cursor-pointer" onclick="handleStacktrace(${i})">
+        <i class="ph ph-caret-down text-lg" id="icon-${i}"></i>
+        <span>Mostrar Stacktrace</span>
+        <span class="h-px w-full flex-1 bg-slate-400"></span>
+      </div>
+      <div id="text-${i}" class="text-sm font-semibold font-mono p-1 overflow-x-auto hidden">
+        <p>${log.stacktrace}</p>
+      </div>
+    `
+
+    let instances = `
+      <div id="i-button-${i}" class="flex gap-1 text-sm items-center pt-1 cursor-pointer" onclick="handleInstance(${i})">
+        <i class="ph ph-caret-down text-lg"></i>
+        <span>Mostrar Instâncias Afetadas</span>
+        <span class="h-px w-full flex-1 bg-slate-400"></span>
+      </div>
+      <div id="i-text-${i}" class="text-sm font-semibold font-mono p-1 flex-wrap gap-1 hidden">
+    `
+
+    for (const key in log.instances) {
+      instances += `
+         <span class="flex">
+            <span class="px-2 py-1 bg-blue-500/90 w-fit rounded-l-full">${key}</span>
+            <span class="px-2 py-1 bg-slate-500/90 w-fit rounded-r-full">${log.instances[key].join(" | ")}</span>
+          </span>
+      `
+    }
+
+    instances += "</div>"
+
+    html += `
       <div class="bg-slate-100 w-full h-fit flex-1 rounded-md p-4 relative">
         <div class="inline-flex gap-2 text-sm items-center">
           <i class="ph ph-warning text-lg"></i>
@@ -132,38 +164,15 @@ const loadLogs = (data) => {
           <span>|</span>
           <p>x${log.count}</p>
         </div>
-        <div class="text-sm font-semibold font-mono p-1">
+        <div class="text-sm font-semibold font-mono p-1 overflow-x-auto">
           <p>${log.message}</p>
         </div>
-        <div class="flex gap-1 text-sm items-center pt-1 cursor-pointer">
-          <i class="ph ph-caret-up text-lg"></i>
-          <span>Esconder Stacktrace</span>
-          <span class="h-px w-full flex-1 bg-slate-400"></span>
-        </div>
-        <div class="text-sm font-semibold font-mono p-1">
-          <p>${log.stacktrace}</p>
-        </div>
-        <div class="flex gap-1 text-sm items-center pt-1 cursor-pointer">
-          <i class="ph ph-caret-up text-lg"></i>
-          <span>Esconder Instâncias Afetadas</span>
-          <span class="h-px w-full flex-1 bg-slate-400"></span>
-        </div>
-        <div class="text-sm font-semibold font-mono p-1 flex flex-wrap gap-1">
-          <span class="flex">
-            <span class="px-2 py-1 bg-blue-500/90 w-fit rounded-l-full">MDM São Paulo</span>
-            <span class="px-2 py-1 bg-slate-500/90 w-fit rounded-r-full">mdm-1 | mdm-2 | mdm-3</span>
-          </span>
-          <span class="flex">
-            <span class="px-2 py-1 bg-blue-500/90 w-fit rounded-l-full">MDM Campinas</span>
-            <span class="px-2 py-1 bg-slate-500/90 w-fit rounded-r-full">mdm-1 | mdm-3</span>
-          </span>
-          <span class="flex">
-            <span class="px-2 py-1 bg-blue-500/90 w-fit rounded-l-full">MDM Jundiaí</span>
-            <span class="px-2 py-1 bg-slate-500/90 w-fit rounded-r-full">mdm-2</span>
-          </span>
-        </div>
+        ${stacktrace}
+        ${instances}
       </div>
     `
+
+    i++
   });
 
   containerElement.innerHTML += html
@@ -182,4 +191,48 @@ const getData = async () => {
   const data = JSON.parse(response.data)
 
   return data
+}
+
+const handleStacktrace = (id) => {
+  const buttonElement = document.querySelector(`#button-${id}`)
+  const textElement = document.querySelector(`#text-${id}`)
+  
+
+  if (textElement.classList.contains("hidden")) {
+    textElement.classList.replace("hidden", "block")
+    buttonElement.innerHTML = `
+        <i class="ph ph-caret-up text-lg"></i>
+        <span>Esconder Stacktrace</span>
+        <span class="h-px w-full flex-1 bg-slate-400"></span>
+    `
+    
+  } else {
+    textElement.classList.replace("block", "hidden")
+    buttonElement.innerHTML = `
+        <i class="ph ph-caret-down text-lg"></i>
+        <span>Mostrar Stacktrace</span>
+        <span class="h-px w-full flex-1 bg-slate-400"></span>
+    `
+  }
+}
+
+const handleInstance = (id) => {
+  const buttonElement = document.querySelector(`#i-button-${id}`)
+  const textElement = document.querySelector(`#i-text-${id}`)
+
+  if (textElement.classList.contains("hidden")) {
+    textElement.classList.replace("hidden", "flex")
+    buttonElement.innerHTML = `
+        <i class="ph ph-caret-up text-lg"></i>
+        <span>Esconder Instâncias Afetadas</span>
+        <span class="h-px w-full flex-1 bg-slate-400"></span>
+    `
+  } else {
+    textElement.classList.replace("flex", "hidden")
+    buttonElement.innerHTML = `
+        <i class="ph ph-caret-down text-lg"></i>
+        <span>Mostrar Instâncias Afetadas</span>
+        <span class="h-px w-full flex-1 bg-slate-400"></span>
+    `
+  }
 }
