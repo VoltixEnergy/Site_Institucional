@@ -76,31 +76,31 @@
   </aside>
   <main class="content max-w-7xl!">
     <p class="text-xs text-slate-500 absolute top-2 right-2 ">Última atualização em 07/11/2026 às 15:09</p>
-    <section class="w-full h-32 flex items-center justify-between gap-2">
-      <div class="bg-slate-100 w-full h-full flex-1 rounded-md p-4 relative">
+    <section class="w-full flex items-center justify-between gap-2 flex-wrap">
+      <div class="bg-slate-100 w-full h-40 flex-1 rounded-md p-4 relative min-w-52">
         <div class="inline-flex gap-2">
           <i class="ph ph-warning-circle text-2xl"></i>
           <h1>Status da Aplicação</h1>
         </div>
-        <div class="flex items-center justify-center h-16 text-lg font-medium text-center">
+        <div class="flex items-center justify-center h-24 max-lg:h-24 font-medium text-center text-lg">
           <p id="status">-</p>
         </div>
       </div>
-      <div class="bg-slate-100 w-full h-full flex-1 rounded-md p-4 relative">
+      <div class="bg-slate-100 w-full h-40 flex-1 rounded-md p-4 relative min-w-52">
         <div class="inline-flex gap-2">
           <i class="ph ph-warning text-2xl"></i>
           <h1>Taxa de erros</h1>
         </div>
-        <div class="flex items-center justify-center h-16 text-2xl font-medium">
+        <div class="flex items-center justify-center h-24 max-lg:h-24 text-2xl font-medium">
           <p id="errorRate">-</p>
         </div>
       </div>
-      <div class="bg-slate-100 w-full h-full flex-1 rounded-md p-4 relative">
+      <div class="bg-slate-100 w-full h-40 flex-1 rounded-md p-4 relative min-w-52">
         <div class="inline-flex gap-2">
           <i class="ph ph-bug-beetle text-2xl"></i>
           <h1>Erros críticos distintos</h1>
         </div>
-        <div class="flex items-center justify-center h-16 text-2xl font-medium">
+        <div class="flex items-center justify-center h-24 max-lg:h-24 text-2xl font-medium">
           <p id="errorCounting">-</p>
         </div>
       </div>
@@ -117,8 +117,8 @@
         <canvas id="logsPerTime"></canvas>
       </div>
     </section>
-    <section class="w-full flex items-center justify-between gap-2 h-72! sm:h-96">
-      <div class="bg-slate-100 w-full h-full flex-1 rounded-md p-4 relative">
+    <section class="w-full flex items-center justify-between gap-2 flex-wrap">
+      <div class="bg-slate-100 flex-2 rounded-md p-4 relative h-72! sm:h-96">
         <div class="inline-flex gap-2">
           <i class="ph ph-hard-drives text-2xl"></i>
           <h1>Servidores afetados por erros</h1>
@@ -127,7 +127,7 @@
           <canvas id="serversWithErrors"></canvas>
         </div>
       </div>
-      <div class="bg-slate-100 w-full h-full flex-1 rounded-md p-4 relative flex flex-col">
+      <div class="bg-slate-100 flex-1 rounded-md p-4 relative flex flex-col h-72! sm:h-96">
         <div class="inline-flex gap-2">
           <i class="ph ph-arrows-down-up text-2xl"></i>
           <h1>Volume de logs</h1>
