@@ -144,7 +144,7 @@ const loadLogs = (data) => {
     for (const key in log.instances) {
       instances += `
          <span class="flex">
-            <span class="px-2 py-1 bg-blue-500/90 w-fit rounded-l-full">${key}</span>
+            <span class="px-2 py-1 bg-blue-500/90 w-fit rounded-l-full text-center flex items-center">${key}</span>
             <span class="px-2 py-1 bg-slate-500/90 w-fit rounded-r-full">${log.instances[key].join(" | ")}</span>
           </span>
       `
