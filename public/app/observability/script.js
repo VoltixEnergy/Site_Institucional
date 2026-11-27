@@ -106,13 +106,15 @@ const loadCharts = (data) => {
 }
 
 const loadKpis = (data) => {
+  console.log(data.status)
   document.querySelector("#status").innerText = data.status.message
-  document.querySelector("#errorRate").innerText = data.errorRate
+  document.querySelector("#errorRate").innerText = data.errorRate + "%"
   document.querySelector("#logsTotal").innerText = data.logsVolume.total
   document.querySelector("#logsInfo").innerText = data.logsVolume.infos
   document.querySelector("#logsWarn").innerText = data.logsVolume.warnings
   document.querySelector("#logsError").innerText = data.logsVolume.errors
   document.querySelector("#errorCounting").innerText = data.errorCounting
+  document.querySelector("#statusQtd").innerText = data.status.activeContainersCount + " / " + data.status.containersCount
 } 
 
 const loadLogs = (data) => {
