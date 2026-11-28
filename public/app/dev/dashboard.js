@@ -1,145 +1,159 @@
+let graficoHardware;
+let graficoRede;
+
+
 document.addEventListener("DOMContentLoaded", function () {
+
     const configComum = {
         responsive: true,
         maintainAspectRatio: false,
-        devicePixelRatio: window.devicePixelRatio *  2,
+
         plugins: {
             legend: {
-                position: 'top',
-                labels: {
-                    usePointStyle: true,
-                    pointStyle: 'circle',
-                    boxWidth: 8,
-                    boxHeight: 8,
-                    padding: 16,
-                    color: '#111827',
-                    font: {
-                        family: "'Exo 2', sans-serif",
-                        size: 11,
-                        weight: '700'
-                    }
-                }
-            },
-            tooltip: {
-                enabled: true
+                position: 'top'
             }
         },
+
         scales: {
-            x: {
-                grid: {
-                    display: false
-                },
-                border: {
-                    display: false
-                },
-                ticks: {
-                    color: '#111827',
-                    font: {
-                        family: "'Exo 2', sans-serif",
-                        size: 12,
-                        weight: '700'
-                    }
-                }
-            },
             y: {
-                beginAtZero: true,
-                border: {
-                    display: false
-                },
-                grid: {
-                    color: 'rgba(156, 163, 175, 0.45)'
-                },
-                ticks: {
-                    color: '#111827',
-                    font: {
-                        family: "'Exo 2', sans-serif",
-                        size: 12,
-                        weight: '700'
-                    }
-                }
+                beginAtZero: true
             }
         }
     };
 
-    // Gráfico 1: Hardware
-    const ctxHardware = document.getElementById('graficoHardware').getContext('2d');
-    new Chart(ctxHardware, {
+
+    const ctxHardware = document
+        .getElementById('graficoHardware')
+        .getContext('2d');
+
+
+    graficoHardware = new Chart(ctxHardware, {
+
         type: 'bar',
+
         data: {
-            labels: ['CPU', 'RAM', 'Disco'],
+
+            labels: [
+                'CPU',
+                'RAM',
+                'Disco'
+            ],
+
             datasets: [
+
                 {
                     label: 'Penúltima',
-                    data: [45, 57, 57],
-                    backgroundColor: '#3b71f3',
-                    borderRadius: { topLeft: 6, topRight: 6 },
-                    barPercentage: 0.75,
-                    categoryPercentage: 0.75
+                    data: [0,0,0],
+                    backgroundColor: '#3b71f3'
                 },
+
                 {
                     label: 'Atual',
-                    data: [69, 70, 78],
-                    backgroundColor: '#a78bfa',
-                    borderRadius: { topLeft: 6, topRight: 6 },
-                    barPercentage: 0.75,
-                    categoryPercentage: 0.75
+                    data: [0,0,0],
+                    backgroundColor: '#a78bfa'
                 }
+
             ]
+
         },
-        options: {
-            ...configComum,
-            scales: {
-                ...configComum.scales,
-                y: {
-                    ...configComum.scales.y,
-                    max: 85,
-                    ticks: {
-                        ...configComum.scales.y.ticks,
-                        stepSize: 20
-                    }
-                }
-            }
-        }
+
+        options: configComum
+
     });
 
-    // Gráfico 2: Rede
-    const ctxRede = document.getElementById('graficoRede').getContext('2d');
-    new Chart(ctxRede, {
+
+
+    const ctxRede = document
+        .getElementById('graficoRede')
+        .getContext('2d');
+
+
+    graficoRede = new Chart(ctxRede, {
+
         type: 'bar',
+
         data: {
-            labels: ['Perda de pacotes', 'Rede Recebida', 'Rede Enviada'],
+
+            labels: [
+                'Pacotes',
+                'Recebida',
+                'Enviada'
+            ],
+
             datasets: [
+
                 {
                     label: 'Penúltima',
-                    data: [30, 110, 90],
-                    backgroundColor: '#3b71f3',
-                    borderRadius: { topLeft: 6, topRight: 6 },
-                    barPercentage: 0.75,
-                    categoryPercentage: 0.75
+                    data: [0,0,0],
+                    backgroundColor: '#3b71f3'
                 },
+
                 {
                     label: 'Atual',
-                    data: [25, 120, 85],
-                    backgroundColor: '#a78bfa',
-                    borderRadius: { topLeft: 6, topRight: 6 },
-                    barPercentage: 0.75,
-                    categoryPercentage: 0.75
+                    data: [0,0,0],
+                    backgroundColor: '#a78bfa'
                 }
+
             ]
+
         },
-        options: {
-            ...configComum,
-            scales: {
-                ...configComum.scales,
-                y: {
-                    ...configComum.scales.y,
-                    max: 125,
-                    ticks: {
-                        ...configComum.scales.y.ticks,
-                        stepSize: 20
-                    }
-                }
-            }
-        }
+
+        options: configComum
+
     });
+
+
 });
+
+
+
+function atualizarGraficos(servidor){
+
+
+    // HARDWARE
+
+    graficoHardware.data.datasets[0].data = [
+
+        servidor.penultima.cpu,
+        servidor.penultima.ram,
+        servidor.penultima.disco
+
+    ];
+
+
+    graficoHardware.data.datasets[1].data = [
+
+        servidor.atual.cpu,
+        servidor.atual.ram,
+        servidor.atual.disco
+
+    ];
+
+
+    graficoHardware.update();
+
+
+
+    // REDE
+
+    graficoRede.data.datasets[0].data = [
+
+        servidor.penultima.pacotes_perdidos,
+        servidor.penultima.rede_recebida,
+        servidor.penultima.rede_enviada
+
+    ];
+
+
+    graficoRede.data.datasets[1].data = [
+
+        servidor.atual.pacotes_perdidos,
+        servidor.atual.rede_recebida,
+        servidor.atual.rede_enviada
+
+    ];
+
+
+    graficoRede.update();
+
+}

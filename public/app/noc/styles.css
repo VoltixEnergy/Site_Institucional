@@ -538,13 +538,13 @@
   font-weight: bold; 
 }
 
-@media (width <= 48rem) {
+@media (max-width: 48rem) {
   .conteiner {
     padding-top: 6rem;
   }
 }
 
-@media (width <= 81rem) {
+@media (max-width: 81rem) {
   .dados {
     flex-direction: column;
   }

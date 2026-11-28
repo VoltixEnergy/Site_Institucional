@@ -151,7 +151,7 @@
   height: 20rem;
 }
 
-@media (width <=48rem) {
+@media (max-width: 48rem) {
   .conteiner {
     padding-top: 6rem;
   }
@@ -161,7 +161,7 @@
   }
 }
 
-@media (width <=81rem) {
+@media (max-width: 81rem) {
   .graficos {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -1,6 +1,7 @@
 .container {
-    width: calc(100% - 15.5%);
-    margin-left: 15.5%;
+    /* reserve space for the fixed sidebar (18rem from dashboard-layout.css) */
+    width: calc(100% - 18rem);
+    margin-left: 18rem;
     padding: 25px 30px;
     box-sizing: border-box;
     font-family: "Exo 2", sans-serif;
@@ -85,6 +86,14 @@
     font-size:12px;
 }
 
+.offline {
+    background:#c90000;
+    color:white;
+    padding:2px 10px;
+    border-radius:15px;
+    font-size:12px;
+}
+
 
 
 /*.seta {
@@ -99,10 +108,15 @@
 
 
 .conteudo {
-    display:grid;
-    grid-template-columns: minmax(300px,1fr) minmax(300px,1fr) 300px;
-    gap:22px;
-    margin-top:15px;
+    display: grid;
+    /* keep two fluid columns and a narrow right column, but allow the right column
+       to flex a bit so the layout doesn't break on intermediate desktop widths */
+    grid-template-columns: minmax(300px, 1fr) minmax(300px, 1fr) minmax(260px, 320px);
+    gap: 22px;
+    margin-top: 15px;
+    /* align items to the start so each column sizes to its own content
+       (the Alterações panel will size to the number of items it contains) */
+    align-items: start;
 }
 
 
@@ -198,7 +212,9 @@
     border-radius: 12px;
     padding: 16px 14px 10px 14px;
     flex: 1;
-    min-height: 470px;
+    /* increase default chart height so charts are more readable on desktop
+       notebook/laptop sizes get a slightly smaller value via media query */
+    min-height: 520px;
     position: relative;
 }
 
@@ -207,7 +223,12 @@
 .grafico canvas {
     border: solid 1px black;
     border-radius:8px;
-    padding:15px;
+    /* make the canvas fill the .grafico container height so Chart.js
+       with maintainAspectRatio:false renders taller charts */
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0;
+    box-sizing: border-box;
 
 }
 
@@ -219,8 +240,13 @@
 
 
 .alteracoes {
-    border:2px solid #222;
-    height: 70%;
+    border: 2px solid #222;
+    /* size according to content (six .item-metrica elements) rather than forcing a fixed
+       min-height. align-self:start prevents the grid from stretching this panel to match
+       taller neighbors. */
+    height: auto;
+    min-height: 0;
+    align-self: start;
 }
 
 
@@ -359,6 +385,10 @@
 
     }
 
+
+    .grafico {
+        min-height: 460px;
+    }
 
 }
 

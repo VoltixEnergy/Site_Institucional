@@ -48,7 +48,7 @@
   display: none;
 }
 
-@media (width <= 48rem) {
+@media (max-width: 48rem) {
   .toast-container {
     width: 18rem;
     top: 2rem;
