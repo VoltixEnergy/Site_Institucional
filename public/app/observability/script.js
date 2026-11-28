@@ -27,7 +27,7 @@ const loadCharts = (data) => {
   for (let i = 0; i < TOTAL; i++) 
     labels.push(formatter(new Date(now.getTime() - (TOTAL - 1 - i) * INTERVAL_MINUTES * 60000)))
   
-  const legendElement = document.querySelector('#legend') 
+  const legendElement = document.querySelector('#legend')
   legendElement.innerHTML = LEGEND.map(legend =>
     `<span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-sm" style="background:${legend.color}"></span>${legend.name}</span>`
   ).join("")
@@ -35,10 +35,10 @@ const loadCharts = (data) => {
   chartsInstances["logsPerTime"] = new Chart(document.querySelector('#logsPerTime'), {
     type: 'bar',
     data: {
-      labels,
+      labels: data.historic.labels,
       datasets: LEGEND.map((legend, i) => ({
         label: legend.name,
-        data: data.historic[i],
+        data: data.historic.data[i],
         backgroundColor: legend.color,
         borderWidth: 0,
         categoryPercentage: 1,
