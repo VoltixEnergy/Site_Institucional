@@ -11,6 +11,7 @@ const chartsInstances = {}
 
 const loadData = async () => {
   const data = await getData()
+  localStorage.setItem("data", JSON.stringify(data))
 
   loadKpis(data.kpis)
   loadCharts(data.chart)
@@ -121,38 +122,70 @@ const loadLogs = (data) => {
   const containerElement = document.querySelector("#logsSection")
   let html = ""
   let i = 0
+  
+  const localStorageLogs = JSON.parse(localStorage.getItem("logs")) || {}
+  
+  if (!localStorageLogs)
+    localStorage.setItem("logs", JSON.stringify({}))
+  
+  const keys = Object.keys(localStorageLogs)
   data.forEach(log => {
-    console.log(log)
-    const stacktrace = !log.stacktrace ? "" : `
+    if (log.stacktrace)
+      if (!keys.includes(log.stacktrace))
+        localStorageLogs[log.stacktrace] = null
+      
+      const resumeComponent = `
+      <div class="flex gap-1 text-sm items-center pt-3 pb-1">
+      <span class="h-px w-full flex-1 bg-slate-400"></span>
+      <span class="font-bold">Resumo gerado por IA</span>
+      <span class="h-px w-full flex-1 bg-slate-400"></span>
+      </div>
+      <div class="flex flex-col gap-1 text-sm items-center pt-1 w-full">
+      <p class="font-normal font-sans">${localStorageLogs[log.stacktrace]}</p>
+      </div>
+      `
+      
+      const stacktrace = !log.stacktrace ? "" : `
       <div id="button-${i}" class="flex gap-1 text-sm items-center pt-1 cursor-pointer" onclick="handleStacktrace(${i})">
-        <i class="ph ph-caret-down text-lg" id="icon-${i}"></i>
-        <span>Mostrar Stacktrace</span>
-        <span class="h-px w-full flex-1 bg-slate-400"></span>
+      <i class="ph ph-caret-down text-lg" id="icon-${i}"></i>
+      <span>Mostrar Stacktrace</span>
+      <span class="h-px w-full flex-1 bg-slate-400"></span>
       </div>
       <div id="text-${i}" class="text-sm font-semibold font-mono p-1 overflow-x-auto hidden">
-        <p>${log.stacktrace}</p>
+      <span class="h-px w-full flex-1 bg-slate-400"></span>
+      <p>${log.stacktrace}</p>
       </div>
-    `
-
-    let instances = `
+      `
+      
+      let instances = `
       <div id="i-button-${i}" class="flex gap-1 text-sm items-center pt-1 cursor-pointer" onclick="handleInstance(${i})">
-        <i class="ph ph-caret-down text-lg"></i>
-        <span>Mostrar Instâncias Afetadas</span>
-        <span class="h-px w-full flex-1 bg-slate-400"></span>
+      <i class="ph ph-caret-down text-lg"></i>
+      <span>Mostrar Instâncias Afetadas</span>
+      <span class="h-px w-full flex-1 bg-slate-400"></span>
       </div>
       <div id="i-text-${i}" class="text-sm font-semibold font-mono p-1 flex-wrap gap-1 hidden">
-    `
-
-    for (const key in log.instances) {
-      instances += `
-         <span class="flex">
-            <span class="px-2 py-1 bg-blue-500/90 w-fit rounded-l-full text-center flex items-center">${key}</span>
-            <span class="px-2 py-1 bg-slate-500/90 w-fit rounded-r-full">${log.instances[key].join(" | ")}</span>
-          </span>
       `
-    }
+      
+      for (const key in log.instances) {
+        instances += `
+        <span class="flex">
+        <span class="px-2 py-1 bg-blue-500/90 w-fit rounded-l-full text-center flex items-center">${key}</span>
+        <span class="px-2 py-1 bg-slate-500/90 w-fit rounded-r-full">${log.instances[key].join(" | ")}</span>
+        </span>
+        `
+      }
+      
+      instances += "</div>"
+      
+      const resumeButtonComponent = `
+        <button id="resume-button-${i}" class="w-fit rounded-full bg-blue-600 p-2 px-3 flex gap-1 justify-center items-center cursor-pointer text-slate-50 hover:bg-blue-700 transition-all my-2" onclick="resumeStacktrace('${log.stacktrace}', '${log.message}', ${i})">
+          <i class="ph ph-sparkle text-xl"></i><span>Resumir</span>
+        </button>
+      `
 
-    instances += "</div>"
+      const resume = `
+        ${!localStorageLogs[log.stacktrace] ? resumeButtonComponent : resumeComponent }
+      `
 
     html += `
       <div class="bg-slate-100 w-full h-fit flex-1 rounded-md p-4 relative">
@@ -171,13 +204,15 @@ const loadLogs = (data) => {
         </div>
         ${stacktrace}
         ${instances}
+        ${log.level === "ERROR" ? resume : ""}
       </div>
     `
 
     i++
   });
 
-  containerElement.innerHTML += html
+  containerElement.innerHTML = html
+  localStorage.setItem("logs", JSON.stringify(localStorageLogs))
 }
 
 const getData = async () => {
@@ -237,4 +272,46 @@ const handleInstance = (id) => {
         <span class="h-px w-full flex-1 bg-slate-400"></span>
     `
   }
+}
+
+
+const resumeStacktrace = async (stacktrace, message, i) => {
+  const buttonElement = document.querySelector(`#resume-button-${i}`)
+
+  buttonElement.innerHTML = `<i class="ph ph-spinner animate-spin duration-1000 text-xl"></i><span clas>Resumindo...</span>`
+
+  const body = {
+    message,
+    stacktrace
+  }
+
+  const response = await fetch("http://localhost:8080/ai/resume/stacktrace", {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body)
+  })
+
+  if (!response.ok)
+    return console.log(responseJson.message || "algo deu errado")
+
+  const responseJson = await response.json()
+
+  const data = await responseJson.data
+
+  const localStorageLogs = JSON.parse(localStorage.getItem("logs")) || {}
+  
+  if (!localStorageLogs)
+    localStorage.setItem("logs", JSON.stringify({}))
+  
+  localStorageLogs[stacktrace] = data
+
+  localStorage.setItem("logs", JSON.stringify(localStorageLogs))
+  const localData = JSON.parse(localStorage.getItem("data"))
+
+  loadLogs(localData.logs)
+
+  console.log(data)
 }
