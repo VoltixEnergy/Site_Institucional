@@ -77,58 +77,112 @@
   <main class="content max-w-7xl!">
     <p class="text-xs text-slate-500 absolute top-2 right-2 ">Última atualização em 07/11/2026 às 15:09</p>
     <section class="w-full flex items-center justify-between gap-2 flex-wrap">
-      <div class="bg-slate-100 w-full h-40 flex-1 rounded-md p-4 relative min-w-52 border border-slate-900" id="statusCard">
-        <div class="inline-flex gap-2 w-full">
-          <i class="ph ph-warning-circle text-2xl"></i>
-          <h1>Status da Aplicação</h1>
-          <span class="text-sm text-slate-500 ml-auto my-auto" id="statusQtd"></span>
-        </div>
-        <div class="flex items-center justify-center h-24 max-lg:h-24 font-medium text-center text-lg">
-          <p id="status">-</p>
-        </div>
-      </div>
-      <div class="bg-slate-100 w-full h-40 flex-1 rounded-md p-4 relative min-w-52 border border-slate-900" id="errorRateCard">
-        <div class="inline-flex gap-2 w-full">
-          <i class="ph ph-warning text-2xl"></i>
-          <h1>Taxa de erros</h1>
-          <span class="text-sm text-slate-400 ml-auto my-auto">(qtd. erros / qtd. total)</span>
-        </div>
-        <div class="flex items-center justify-center h-24 max-lg:h-24 text-2xl font-medium">
-          <p id="errorRate">-</p>
+  <div class="bg-slate-100 w-full h-40 flex-1 rounded-md p-4 relative min-w-52 border border-slate-900" id="statusCard">
+    <div class="inline-flex gap-2 w-full">
+      <i class="ph ph-warning-circle text-2xl"></i>
+      <h1>Status da Aplicação</h1>
+      <div class="relative ml-auto group" tabindex="0">
+        <i class="text-2xl text-slate-400 ph ph-info cursor-help group-hover:text-slate-600 group-focus:text-slate-600 transition-colors"></i>
+        <div
+          role="tooltip"
+          class="pointer-events-none invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus:visible group-focus:opacity-100 transition-opacity duration-200 absolute right-0 top-full mt-2 w-64 z-50 rounded-md bg-slate-900 text-slate-100 text-sm font-normal p-3 shadow-lg"
+        >
+          <span class="absolute -top-1 right-2 w-2 h-2 bg-slate-900 rotate-45"></span>
+          Mostra quantos containers estão ativos em relação ao total. A mensagem indica o nível de capacidade, de "Operação Normal" a "Capacidade Criticamente Reduzida". <span class="font-bold" id="statusQtd"></span>
         </div>
       </div>
-      <div class="bg-slate-100 w-full h-40 flex-1 rounded-md p-4 relative min-w-52 border border-slate-900" id="errorCountingCard">
-        <div class="inline-flex gap-2">
-          <i class="ph ph-bug-beetle text-2xl"></i>
-          <h1>Erros críticos distintos</h1>
-        </div>
-        <div class="flex items-center justify-center h-24 max-lg:h-24 text-2xl font-medium">
-          <p id="errorCounting">-</p>
+    </div>
+    <div class="flex items-center justify-center h-24 max-lg:h-24 font-medium text-center text-lg">
+      <p id="status">-</p>
+    </div>
+  </div>
+
+  <div class="bg-slate-100 w-full h-40 flex-1 rounded-md p-4 relative min-w-52 border border-slate-900" id="errorRateCard">
+    <div class="inline-flex gap-2 w-full">
+      <i class="ph ph-warning text-2xl"></i>
+      <h1>Taxa de erros</h1>
+      <div class="relative ml-auto group" tabindex="0">
+        <i class="text-2xl text-slate-400 ph ph-info cursor-help group-hover:text-slate-600 group-focus:text-slate-600 transition-colors"></i>
+        <div
+          role="tooltip"
+          class="pointer-events-none invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus:visible group-focus:opacity-100 transition-opacity duration-200 absolute right-0 top-full mt-2 w-64 z-50 rounded-md bg-slate-900 text-slate-100 text-sm font-normal p-3 shadow-lg"
+        >
+          <span class="absolute -top-1 right-2 w-2 h-2 bg-slate-900 rotate-45"></span>
+          Percentual de logs de nível de erro em relação ao total de logs das últimas 12h.
         </div>
       </div>
-    </section>
-    <section class="w-full flex gap-2 -mt-2 flex-wrap flex-col flex-1 rounded-md p-5 bg-slate-100">
-      <div class="flex flex-wrap items-end justify-between gap-3 mb-4 w-full">
-        <div>
-          <h1 class="text-md font-semibold">Histórico de logs das últimas 12 horas</h1>
-          <p class="text-sm text-slate-500">Categorizado por tipo de log</p>
+    </div>
+    <div class="flex items-center justify-center h-24 max-lg:h-24 text-2xl font-medium">
+      <p id="errorRate">-</p>
+    </div>
+  </div>
+
+  <div class="bg-slate-100 w-full h-40 flex-1 rounded-md p-4 relative min-w-52 border border-slate-900" id="errorCountingCard">
+    <div class="inline-flex gap-2 w-full">
+      <i class="ph ph-bug-beetle text-2xl"></i>
+      <h1>Erros críticos distintos</h1>
+      <div class="relative ml-auto group" tabindex="0">
+        <i class="text-2xl text-slate-400 ph ph-info cursor-help group-hover:text-slate-600 group-focus:text-slate-600 transition-colors"></i>
+        <div
+          role="tooltip"
+          class="pointer-events-none invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus:visible group-focus:opacity-100 transition-opacity duration-200 absolute right-0 top-full mt-2 w-64 z-50 rounded-md bg-slate-900 text-slate-100 text-sm font-normal p-3 shadow-lg"
+        >
+          <span class="absolute -top-1 right-2 w-2 h-2 bg-slate-900 rotate-45"></span>
+          Quantidade de erros diferentes, sem contar repetições. Um mesmo erro ocorrendo 247 vezes conta como 1.
         </div>
-        <div id="legend" class="flex gap-4 text-sm text-slate-500"></div>
+      </div>
+    </div>
+    <div class="flex items-center justify-center h-24 max-lg:h-24 text-2xl font-medium">
+      <p id="errorCounting">-</p>
+    </div>
+  </div>
+</section>
+
+<section class="w-full flex gap-2 -mt-2 flex-wrap flex-col flex-1 rounded-md p-5 bg-slate-100">
+  <div class="flex flex-wrap items-end justify-between gap-3 mb-4 w-full">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-md font-semibold">Histórico de logs das últimas 12 horas</h1>
+        <div class="relative group" tabindex="0">
+          <i class="text-xl text-slate-400 ph ph-info cursor-help group-hover:text-slate-600 group-focus:text-slate-600 transition-colors"></i>
+          <div
+            role="tooltip"
+            class="pointer-events-none invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus:visible group-focus:opacity-100 transition-opacity duration-200 absolute left-0 top-full mt-2 w-64 z-50 rounded-md bg-slate-900 text-slate-100 text-sm font-normal p-3 shadow-lg"
+          >
+            <span class="absolute -top-1 left-2 w-2 h-2 bg-slate-900 rotate-45"></span>
+            Contagem de logs por tipo (INFO, WARN e ERROR) nas últimas 12 horas, em intervalos de 20 minutos.
+          </div>
+        </div>
+      </div>
+      <p class="text-sm text-slate-500">Categorizado por tipo de log</p>
+    </div>
+    <div id="legend" class="flex gap-4 text-sm text-slate-500"></div>
+    </div>
+    <div class="relative h-60! sm:h-96 w-full">
+      <canvas id="logsPerTime"></canvas>
+    </div>
+  </section>
+
+  <section class="w-full flex items-center justify-between gap-2 flex-wrap">
+    <div class="bg-slate-100 flex-2 rounded-md p-4 relative h-72! sm:h-96">
+      <div class="inline-flex gap-2 w-full">
+        <i class="ph ph-hard-drives text-2xl"></i>
+        <h1>Servidores afetados por erros</h1>
+        <div class="relative ml-auto group" tabindex="0">
+          <i class="text-2xl text-slate-400 ph ph-info cursor-help group-hover:text-slate-600 group-focus:text-slate-600 transition-colors"></i>
+          <div
+            role="tooltip"
+            class="pointer-events-none invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus:visible group-focus:opacity-100 transition-opacity duration-200 absolute right-0 top-full mt-2 w-64 z-50 rounded-md bg-slate-900 text-slate-100 text-sm font-normal p-3 shadow-lg"
+          >
+            <span class="absolute -top-1 right-2 w-2 h-2 bg-slate-900 rotate-45"></span>
+            Os 5 servidores com mais logs de erro. Servidores sem erros não aparecem.
+          </div>
+        </div>
       </div>
       <div class="relative h-60! sm:h-96 w-full">
-        <canvas id="logsPerTime"></canvas>
+        <canvas id="serversWithErrors"></canvas>
       </div>
-    </section>
-    <section class="w-full flex items-center justify-between gap-2 flex-wrap">
-      <div class="bg-slate-100 flex-2 rounded-md p-4 relative h-72! sm:h-96">
-        <div class="inline-flex gap-2">
-          <i class="ph ph-hard-drives text-2xl"></i>
-          <h1>Servidores afetados por erros</h1>
-        </div>
-        <div class="relative h-60! sm:h-96 w-full">
-          <canvas id="serversWithErrors"></canvas>
-        </div>
-      </div>
+    </div>
       <div class="bg-slate-100 flex-1 rounded-md p-4 relative flex flex-col h-72! sm:h-96">
         <div class="inline-flex gap-2">
           <i class="ph ph-arrows-down-up text-2xl"></i>

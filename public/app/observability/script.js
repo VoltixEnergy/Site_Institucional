@@ -163,7 +163,7 @@ const loadKpis = (data) => {
   logsWarnElement.innerText = data.logsVolume.warnings
   logsErrorElement.innerText = data.logsVolume.errors
   errorCountingElement.innerText = data.errorCounting
-  statusQtdElement.innerText = data.status.activeContainersCount + " / " + data.status.containersCount
+  statusQtdElement.innerText = data.status.activeContainersCount + " containers ativos e " + data.status.containersCount + " containers no total." 
 
   if (data.errorRate > 5) {
     errorRateCardElement.classList.replace("border-slate-900", "border-rose-600")
