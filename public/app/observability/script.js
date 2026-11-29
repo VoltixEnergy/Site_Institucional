@@ -292,7 +292,7 @@ const loadLogs = (data) => {
 }
 
 const getData = async () => {
-  const rawResponse = await fetch("http://localhost:8080/dashboard", {
+  const rawResponse = await fetch("http://localhost:8081/dashboard", {
     method: "GET",
     credentials: "include"
   })
@@ -361,7 +361,7 @@ const resumeStacktrace = async (stacktrace, message, i) => {
     stacktrace
   }
 
-  const response = await fetch("http://localhost:8080/ai/resume/stacktrace", {
+  const response = await fetch("http://localhost:8081/ai/resume/stacktrace", {
     method: "POST",
     credentials: "include",
     headers: {
