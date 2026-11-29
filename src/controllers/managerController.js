@@ -91,6 +91,40 @@ function obterDadosDashboard(req, res) {
         });
 }
 
+async function baixarRelatorioPdf(req, res) {
+    const idEmpresa = req.token?.companyId;
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+    if (!idEmpresa || !uuidRegex.test(idEmpresa)) {
+        return res.status(400).json({ erro: "ID da empresa inválido ou ausente." });
+    }
+
+    const nomeArquivo = `relatorio-alertas_${idEmpresa}.pdf`;
+    const key = `relatorios/${nomeArquivo}`;
+
+    try {
+        const objeto = await s3Client.send(
+            new GetObjectCommand({
+                Bucket: BUCKET_GOLD,
+                Key: key
+            })
+        );
+
+        const bytes = await objeto.Body.transformToByteArray();
+
+        res.setHeader("Content-Type", "application/pdf");
+        res.setHeader("Content-Disposition", `attachment; filename="${nomeArquivo}"`);
+        return res.status(200).send(Buffer.from(bytes));
+    } catch (erro) {
+        if (erro.name === "NoSuchKey" || erro.$metadata?.httpStatusCode === 404) {
+            return res.status(404).json({ erro: "Relatório PDF não encontrado no S3." });
+        }
+        console.error("Erro ao buscar relatório PDF no S3:", erro);
+        return res.status(500).json({ erro: "Erro interno ao buscar relatório PDF." });
+    }
+}
+
 module.exports = {
-    obterDadosDashboard
+    obterDadosDashboard,
+    baixarRelatorioPdf
 };

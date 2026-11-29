@@ -8,4 +8,8 @@ router.get("/dashboard", verify, function (req, res) {
     managerController.obterDadosDashboard(req, res);
 });
 
+router.get("/relatorio-pdf", verify, function (req, res) {
+    managerController.baixarRelatorioPdf(req, res);
+});
+
 module.exports = router;
