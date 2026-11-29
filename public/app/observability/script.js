@@ -51,7 +51,9 @@ const loadCharts = (data) => {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: false,
+        animation: {
+          duration: 0
+        },
         interaction: { mode: 'index', intersect: false },
         plugins: {
           legend: { display: false },
@@ -108,7 +110,7 @@ const loadCharts = (data) => {
           responsive: true,
           maintainAspectRatio: false,
           animation: {
-            duration: 1200
+            duration: 0
           },
           plugins: {
             legend: {
