@@ -23,6 +23,8 @@ const codigoRouter = require("./src/routes/codigo");
 const servidorRouter = require("./src/routes/server");
 const previsaoRouter = require("./src/routes/previsao");
 
+const alertaRouter = require("./src/routes/alerta");
+const nocDashboardRouter = require("./src/routes/nocDashboard");
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -37,6 +39,8 @@ app.use("/empresas", empresasRouter);
 app.use("/code", codigoRouter);
 app.use("/server", servidorRouter);
 app.use("/previsao", previsaoRouter)
+app.use("/alerta", alertaRouter);
+app.use("/nocDashboard", nocDashboardRouter);
 
 app.listen(PORTA_APP, function () {
   console.log(`
