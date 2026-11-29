@@ -1,5 +1,5 @@
+const BUCKET_URL = process.env.S3_BUCKET_GOLD_URL || "https://voltix-s3-bucket-gold.s3.amazonaws.com";
 const alertasModel = require("../models/managerModel");
-
 const NOMES_MESES = [
     "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
     "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
@@ -103,23 +103,23 @@ async function baixarRelatorioPdf(req, res) {
     const key = `relatorios/${nomeArquivo}`;
 
     try {
-        const objeto = await s3Client.send(
-            new GetObjectCommand({
-                Bucket: BUCKET_GOLD,
-                Key: key
-            })
-        );
+        const resposta = await fetch(`${BUCKET_URL}/${key}`);
 
-        const bytes = await objeto.Body.transformToByteArray();
+        if (resposta.status === 404 || resposta.status === 403) {
+            return res.status(404).json({ erro: "Relatório PDF não encontrado." });
+        }
+
+        if (!resposta.ok) {
+            throw new Error(`Erro HTTP ao acessar S3: ${resposta.status}`);
+        }
+
+        const arrayBuffer = await resposta.arrayBuffer();
 
         res.setHeader("Content-Type", "application/pdf");
         res.setHeader("Content-Disposition", `attachment; filename="${nomeArquivo}"`);
-        return res.status(200).send(Buffer.from(bytes));
+        return res.status(200).send(Buffer.from(arrayBuffer));
     } catch (erro) {
-        if (erro.name === "NoSuchKey" || erro.$metadata?.httpStatusCode === 404) {
-            return res.status(404).json({ erro: "Relatório PDF não encontrado no S3." });
-        }
-        console.error("Erro ao buscar relatório PDF no S3:", erro);
+        console.error("Erro ao buscar relatório PDF :", erro);
         return res.status(500).json({ erro: "Erro interno ao buscar relatório PDF." });
     }
 }
