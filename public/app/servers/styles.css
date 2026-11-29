@@ -734,7 +734,7 @@ input:disabled {
   color: #ffffff88 !important;
 }
 
-@media (width <= 48rem) { 
+@media (max-width: 48rem) { 
   .user-title h1 {
     font-size: 1.4rem;
   }

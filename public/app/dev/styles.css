@@ -1,0 +1,540 @@
+.container {
+    /* reserve space for the fixed sidebar (18rem from dashboard-layout.css) */
+    width: calc(100% - 18rem);
+    margin-left: 18rem;
+    padding: 25px 30px;
+    box-sizing: border-box;
+    font-family: "Exo 2", sans-serif;
+    color: #111;
+}
+
+.titulo h1 {
+    font-size: 32px;
+    margin: 0;
+    font-weight: 700;
+}
+
+
+.titulo span {
+    display:block;
+    margin-top:5px;
+    font-size:17px;
+    color:#555;
+}
+
+
+
+/* ===============================
+   SERVIDOR
+================================ */
+
+
+.servidor {
+    margin-top:20px;
+    height:65px;
+    background:#fff;
+    border:1px solid #888;
+    border-radius:8px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0 20px;
+
+}
+
+
+
+.servidor-info {
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+
+.servidor-info img {
+    width:35px;
+}
+
+
+
+.linha {
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+
+.linha h3 {
+    margin:0;
+    font-size:18px;
+}
+
+
+
+.servidor p {
+    margin:0;
+    font-size:12px;
+}
+
+
+
+.online {
+    background:#1fc94b;
+    color:white;
+    padding:2px 10px;
+    border-radius:15px;
+    font-size:12px;
+}
+
+.offline {
+    background:#c90000;
+    color:white;
+    padding:2px 10px;
+    border-radius:15px;
+    font-size:12px;
+}
+
+
+
+/*.seta {
+    width:18px;
+}*/
+
+
+
+/* ===============================
+   CONTEÚDO
+================================ */
+
+
+.conteudo {
+    display: grid;
+    /* keep two fluid columns and a narrow right column, but allow the right column
+       to flex a bit so the layout doesn't break on intermediate desktop widths */
+    grid-template-columns: minmax(300px, 1fr) minmax(300px, 1fr) minmax(260px, 320px);
+    gap: 22px;
+    margin-top: 15px;
+    /* align items to the start so each column sizes to its own content
+       (the Alterações panel will size to the number of items it contains) */
+    align-items: start;
+}
+
+
+.hardware,
+.rede,
+.alteracoes {
+    border:2px solid black;
+    border-radius:15px;
+    padding:15px;
+    background:white;
+}
+
+
+
+.hardware h2,
+.rede h2 {
+    text-align:center;
+    font-size:20px;
+    margin-bottom: 10px;
+}
+
+.hardware h3,
+.rede h3 {
+    text-align:center;
+    font-size:20px;
+    margin-top: 15px;
+}
+
+
+
+
+/* ===============================
+   CARDS
+================================ */
+
+
+.cards {
+    display:flex;
+    gap:12px;
+}
+
+
+
+.card {
+    flex:1;
+    border:1px solid #222;
+    border-radius:5px;
+    padding:12px;
+    background:white;
+}
+
+.card span {
+  font-size: 17px;
+  font-weight: bold;
+}
+
+
+.card h3 {
+    text-align:center;
+    font-size:18px;
+    margin:0 0 15px;
+}
+
+
+
+.card p {
+    font-size:14px;
+    margin:8px 0;
+}
+
+
+
+.vermelho {
+    color:red;
+    font-weight:bold;
+}
+
+
+
+.verde {
+    color:#00a63c;
+    font-weight:bold;
+}
+
+
+
+/* ===============================
+   GRÁFICOS
+================================ */
+
+
+.grafico {
+    border-radius: 12px;
+    padding: 16px 14px 10px 14px;
+    flex: 1;
+    /* increase default chart height so charts are more readable on desktop
+       notebook/laptop sizes get a slightly smaller value via media query */
+    min-height: 520px;
+    position: relative;
+}
+
+
+
+.grafico canvas {
+    border: solid 1px black;
+    border-radius:8px;
+    /* make the canvas fill the .grafico container height so Chart.js
+       with maintainAspectRatio:false renders taller charts */
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0;
+    box-sizing: border-box;
+
+}
+
+
+
+/* ===============================
+   ALTERAÇÕES
+================================ */
+
+
+.alteracoes {
+    border: 2px solid #222;
+    /* size according to content (six .item-metrica elements) rather than forcing a fixed
+       min-height. align-self:start prevents the grid from stretching this panel to match
+       taller neighbors. */
+    height: auto;
+    min-height: 0;
+    align-self: start;
+}
+
+
+
+.alteracoes h3 {
+    margin:0 0 10px;
+    font-size:16px;
+}
+
+
+
+.lista {
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+
+
+.item-metrica{
+    height:65px;
+    background:#fff;
+    border-radius:5px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0 10px;
+    border: 1px solid black;
+}
+
+
+
+.item-metrica b {
+    font-size:14px;
+}
+
+
+
+.item-metrica p {
+    margin:0;
+    font-size:12px;
+}
+
+
+
+.metrica-negativa{
+    background:#c90000;
+    color:white;
+    padding:5px 8px;
+    border-radius:5px;
+    font-size:12px;
+    font-weight:bold;
+}
+
+.metrica-positiva{
+    background:#1cb800;
+    color:white;
+    padding:5px 8px;
+    border-radius:5px;
+    font-size:12px;
+    font-weight:bold;
+}
+
+/*SERVIDOR */
+
+.select-servidor {
+    border:none;
+    background:transparent;
+    font-family:"Exo 2", sans-serif;
+    font-size:18px;
+    font-weight:600;
+    color:var(--slate-900);
+    cursor:pointer;
+    outline:none;
+}
+
+
+.select-servidor option {
+    background:white;
+    color:#111;
+}
+
+
+
+.status-servidor {
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+
+.status-servidor p {
+    margin:0;
+}
+
+
+
+
+/* NOTEBOOK */
+
+@media (min-width:769px) and (max-width:1400px){
+
+
+    .container{
+
+        padding:20px;
+
+    }
+
+
+
+    .conteudo{
+
+        grid-template-columns:
+        minmax(280px,1fr)
+        minmax(280px,1fr)
+        280px;
+
+        gap:15px;
+
+    }
+
+
+
+    .hardware h2,
+    .rede h2{
+
+        font-size:18px;
+
+    }
+
+
+    .card span{
+
+        font-size:14px;
+
+    }
+
+
+    .grafico {
+        min-height: 460px;
+    }
+
+}
+
+
+/* ===============================
+   RESPONSIVO MOBILE
+================================ */
+
+@media (max-width: 768px) {
+
+    .container {
+        width: 100%;
+        margin-left: 0;
+        padding: 20px 12px;
+    }
+
+
+    /* TÍTULO */
+
+    .titulo h1 {
+        font-size: 24px;
+    }
+
+    .titulo span {
+        font-size: 14px;
+    }
+
+
+
+    /* SERVIDOR */
+
+    .servidor {
+        width: 100%;
+        height: auto;
+        padding: 15px;
+        box-sizing: border-box;
+
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+    }
+
+
+    .servidor-info {
+        min-width: 0;
+        flex: 1;
+    }
+
+
+    .select-servidor {
+        width: 100%;
+        max-width: 150px;
+        font-size: 15px;
+    }
+
+
+    .status-servidor {
+        flex-shrink: 0;
+    }
+
+
+
+    .conteudo {
+        display:flex;
+        flex-direction:column;
+        gap:15px;
+        width:100%;
+    }
+
+
+    .hardware,
+    .rede,
+    .alteracoes {
+        width:100%;
+        box-sizing:border-box;
+    }
+
+
+    .cards {
+        display:flex;
+        flex-direction:column;
+        gap:10px;
+    }
+
+
+    .card {
+        width:100%;
+        box-sizing:border-box;
+    }
+
+
+    .grafico {
+        width:100%;
+        min-height:250px;
+        padding:10px;
+        box-sizing:border-box;
+    }
+
+
+    .grafico canvas {
+        width:100% !important;
+        height:auto !important;
+        padding:0;
+    }
+
+
+
+    /* ALTERAÇÕES */
+
+    .alteracoes {
+        height:auto;
+    }
+
+
+    .item-metrica {
+        width:100%;
+        box-sizing:border-box;
+    }
+
+}
+
+
+@media(max-width:480px){
+
+
+    .servidor {
+        flex-direction:column;
+        align-items:flex-start;
+    }
+
+
+    .status-servidor {
+        width:100%;
+        justify-content:space-between;
+    }
+
+
+    .select-servidor {
+        max-width:100%;
+    }
+
+
+    .hardware h2,
+    .rede h2 {
+        font-size:18px;
+    }
+
+
+}

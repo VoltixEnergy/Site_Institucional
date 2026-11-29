@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <link rel="shortcut icon" href="../assets/icon/Logo.ico" type="image/x-icon">
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voltix | Dashboard</title>
+
+    <link rel="stylesheet" href="../../css/dashboard-layout.css">
+    <link rel="stylesheet" href="./styles.css">
+    <script src="../../js/sessao.js"></script>
+    <script src="../../js/toast.js"></script>
+    <script src="../../js/dialog.js"></script>
+    <link rel="stylesheet" href="../../css/toast.css">
+    </link>
+    <link rel="stylesheet" href="../../css/dialog.css">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+        rel="stylesheet">
+
+    <!-- scripts do Chart.js - 2022-1 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" type="text/css"
+        href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+    <link rel="stylesheet" type="text/css"
+        href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+</head>
+
+<body onload="carregarInformacoesUsuario();">
+    <header class="mobile-header">
+        <div class="user-data">
+            <div class="icon avatarUsuario" id="avatarUsuario"></div>
+
+            <div class="info">
+                <span class="name nomeUsuario" id="nomeUsuario"></span>
+                <span class="email emailUsuario" id="emailUsuario"></span>
+            </div>
+
+            <i class="ph ph-sign-out exit-button" onclick="limparSessao()"></i>
+        </div>
+    </header>
+    <nav class="mobile-navbar">
+        <a href="../" class="item">
+            <i class="ph ph-chart-line"></i>
+        </a>
+
+        <a href="../users" class="item">
+            <i class="ph ph-users-three"></i>
+        </a>
+
+        <a href="../servers" class="item">
+            <i class="ph ph-hard-drives"></i>
+        </a>
+
+        <a href="./" class="item active">
+            <i class="ph ph-numpad"></i>
+        </a>
+    </nav>
+
+    <aside class="navbar">
+        <div class="logo">
+            <img src="../../assets/icon/Logo.png"><span>Voltix</span>
+        </div>
+
+        <nav class="navbar-items">
+            <a href="../" class="item active">
+                <i class="ph ph-chart-line"></i>
+                Dashboard
+            </a>
+        </nav>
+
+        <div class="user-data">
+            <div class="icon avatarUsuario" id="avatarUsuario"></div>
+
+            <div class="info">
+                <span class="name nomeUsuario" id="nomeUsuario"></span>
+                <span class="email emailUsuario" id="emailUsuario"></span>
+            </div>
+
+            <i class="ph ph-sign-out exit-button" onclick="limparSessao()"></i>
+        </div>
+
+    </aside>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <div class="container">
+
+        <!-- Título -->
+
+        <div class="titulo">
+
+            <h1>Comparação da Última MDM</h1>
+
+            <span>
+                Análise das variações de recurso entre a penúltima(T-1) e a última(T₀) execução da ETL
+            </span>
+
+        </div>
+
+
+        <!-- Seleção servidor -->
+
+        <div class="servidor">
+
+            <div class="servidor-info">
+
+                <i class="ph ph-hard-drives" style="font-size: 32px;"></i>
+
+                <div>
+
+
+                    <select id="servidor" class="select-servidor">
+
+                        <option value="">Selecione um servidor</option>
+
+
+
+                    </select>
+
+
+
+                    <div class="status-servidor">
+
+                        <span id="status"></span>
+
+                        <p id="ultimaAtualizacao">
+                            Última atualização: -
+                        </p>
+
+                    </div>
+
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+        <!-- Conteúdo -->
+
+        <div class="conteudo">
+
+
+            <!-- Hardware -->
+
+            <div class="hardware">
+
+                <h2>Hardware</h2>
+
+                <div class="cards">
+
+                    <div class="card">
+
+                        <h3>CPU</h3>
+
+                        <p>Atual: <span id="cpuAtual">-</span></p>
+
+                        <p>Penúltima: <span id="cpuPenultima">-</span></p>
+
+                        <p>Dispersão:
+                            <span id="cpuVariacao">
+                                -
+                            </span>
+                        </p>
+
+
+
+                    </div>
+
+                    <div class="card">
+
+                        <h3>RAM</h3>
+
+                        <p>Atual: <span id="ramAtual">-</span></p>
+
+                        <p>Penúltima: <span id="ramPenultima">-</span></p>
+
+                        <p>Dispersão: <span id="ramVariacao">
+                                -
+                            </span></p>
+
+
+
+                    </div>
+
+                    <div class="card">
+
+                        <h3>Disco</h3>
+
+                        <p>Atual: <span id="discoAtual">-</span></p>
+
+                        <p>Penúltima: <span id="discoPenultima">-</span></p>
+
+                        <p>Dispersão: <span id="discoVariacao">
+                                -
+                            </span></p>
+
+
+
+                    </div>
+
+                </div>
+
+                <h3>Comparação entre Coletas</h3>
+
+                <div class="grafico">
+
+                    <canvas id="graficoHardware" width="400" height="250"></canvas>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- Rede -->
+
+            <div class="rede">
+
+                <h2>Rede</h2>
+
+                <div class="cards">
+
+                    <div class="card rede-card">
+
+                        <h3>Pacotes</h3>
+
+                        <p>Atual: <span id="pacotesAtual">-</span></p>
+
+                        <p>Penúltima: <span id="pacotesPenultima">-</span></p>
+
+                        <p>Dispersão: <span id="pacotesVariacao">
+                                -
+                            </span></p>
+
+
+                    </div>
+
+                    <div class="card rede-card">
+
+                        <h3>Recebida</h3>
+
+                        <p>Atual: <span id="recebidaAtual">-</span></p>
+
+                        <p>Penúltima: <span id="recebidaPenultima">-</span></p>
+
+                        <p>Dispersão: <span id="recebidaVariacao">
+                                -
+                            </span></p>
+
+
+                    </div>
+
+                    <div class="card rede-card">
+
+                        <h3>Enviada</h3>
+
+                        <p>Atual: <span id="enviadaAtual">-</span></p>
+
+                        <p>Penúltima: <span id="enviadaPenultima">-</span></p>
+
+                        <p>Dispersão: <span id="enviadaVariacao">
+                                -
+                            </span></p>
+
+
+                    </div>
+
+                </div>
+
+                <h3>Comparação entre Coletas</h3>
+
+                <div class="grafico">
+
+                    <canvas id="graficoRede"></canvas>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- Alterações -->
+
+            <div class="alteracoes">
+
+                <h3>Alterações Identificadas</h3>
+
+                <div class="lista">
+
+                    <div class="item-metrica">
+                        <div>
+                            <b>CPU</b>
+                            <p id="cpuAlteracao">- → -</p>
+                        </div>
+
+                        <span id="cpuAlteracaoVariacao"></span>
+                    </div>
+
+
+                    <div class="item-metrica">
+                        <div>
+                            <b>RAM</b>
+                            <p id="ramAlteracao">- → -</p>
+                        </div>
+
+                        <span id="ramAlteracaoVariacao"></span>
+                    </div>
+
+
+                    <div class="item-metrica">
+                        <div>
+                            <b>Disco</b>
+                            <p id="discoAlteracao">- → -</p>
+                        </div>
+
+                        <span id="discoAlteracaoVariacao"></span>
+                    </div>
+
+
+                    <div class="item-metrica">
+                        <div>
+                            <b>Pacotes</b>
+                            <p id="pacotesAlteracao">- → -</p>
+                        </div>
+
+                        <span id="pacotesAlteracaoVariacao"></span>
+                    </div>
+
+
+                    <div class="item-metrica">
+                        <div>
+                            <b>Recebida</b>
+                            <p id="recebidaAlteracao">- → -</p>
+                        </div>
+
+                        <span id="recebidaAlteracaoVariacao"></span>
+                    </div>
+
+
+                    <div class="item-metrica">
+                        <div>
+                            <b>Enviada</b>
+                            <p id="enviadaAlteracao">- → -</p>
+                        </div>
+
+                        <span id="enviadaAlteracaoVariacao"></span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="dashboard.js"></script>
+
+    </main>
+</body>
+
+</html>
+<script>
+    let dadosApi = null;
+
+    async function buscarDadosBucket() {
+
+        try {
+
+            const empresaId = sessionStorage.getItem("ID_EMPRESA");
+
+
+            const resposta = await fetch(
+                `/dev/BuscarServidor`
+            );
+
+
+            const dados = await resposta.json();
+
+
+            console.log("Dados bucket:", dados);
+
+
+            window.serversData = dados;
+
+
+            const select = document.getElementById("servidor");
+
+
+            select.innerHTML =
+                '<option value="">Selecione um servidor</option>';
+
+
+
+            dados.forEach(s => {
+
+                const option = document.createElement("option");
+
+                option.value = s.servidor;
+
+                option.textContent = s.servidor;
+
+                select.appendChild(option);
+
+            });
+
+
+
+            select.addEventListener("change", function () {
+
+
+                const servidor = window.serversData.find(
+
+                    s => s.servidor == this.value
+
+                );
+
+
+                console.log(
+                    "Servidor escolhido:",
+                    servidor
+                );
+
+                if (servidor) {
+
+                    atualizarDashboard(servidor);
+
+                }
+            });
+
+        } catch (erro) {
+
+            console.error(
+                "Erro bucket:",
+                erro
+            );
+
+        }
+    }
+
+    async function carregarDadosController() {
+        try {
+            // Ajuste a URL base se o front rodar em porta diferente do back-end (ex: http://localhost:3333/servidores/predicao/...)
+            const resposta = await fetch(`/dev/BuscarServidor`);
+
+            if (!resposta.ok) {
+                throw new Error(`HTTP ${resposta.status}`);
+            }
+
+            dadosApi = await resposta.json();
+            console.log(dadosApi)
+
+        } catch (erro) {
+            console.warn("Não foi possível carregar dados do controller, mantendo dados locais:", erro);
+        } finally {
+            mudarComponente(componenteAtual);
+        }
+    }
+
+    function atualizarCorDispersao(id, valor, unidade) {
+
+        const elemento = document.getElementById(id);
+
+        elemento.innerHTML = valor + unidade;
+
+        elemento.classList.remove("vermelho");
+        elemento.classList.remove("verde");
+
+
+        if (valor > 0) {
+
+            elemento.classList.add("vermelho");
+
+        } else if (valor < 0) {
+
+            elemento.classList.add("verde");
+
+        }
+
+    }
+
+    function atualizarAlteracao(idTexto, idVariacao, anterior, atual, variacao, unidade) {
+
+
+        document.getElementById(idTexto).innerHTML =
+            anterior + unidade + " → " + atual + unidade;
+
+
+        const campo = document.getElementById(idVariacao);
+
+
+        campo.innerHTML = variacao + unidade;
+
+
+        campo.classList.remove("metrica-positiva");
+        campo.classList.remove("metrica-negativa");
+
+
+        if (variacao > 0) {
+
+            campo.classList.add("metrica-negativa");
+
+        } else if (variacao < 0) {
+
+            campo.classList.add("metrica-positiva");
+
+        }
+
+    }
+
+    function atualizarStatus(servidor) {
+
+        const status = document.getElementById("status");
+        const ultimaAtualizacao = document.getElementById("ultimaAtualizacao");
+
+        const data = new Date(servidor.ultima_leitura);
+        const agora = new Date();
+
+
+        const diferencaMinutos =
+            (agora - data) / 1000 / 60;
+
+
+
+        ultimaAtualizacao.innerHTML =
+            "Última atualização: " +
+            data.toLocaleString("pt-BR");
+
+
+
+        status.classList.remove("online");
+        status.classList.remove("offline");
+
+
+
+        if (diferencaMinutos <= 60) {
+
+
+            status.innerHTML = "Online";
+
+            status.classList.add("online");
+
+
+        } else {
+
+
+            status.innerHTML = "Offline";
+
+            status.classList.add("offline");
+
+
+        }
+
+    }
+
+    function atualizarDashboard(servidor) {
+
+
+        console.log("Atualizando dashboard:", servidor);
+
+        const data = new Date(servidor.ultima_leitura);
+
+        document.getElementById("ultimaAtualizacao").innerHTML =
+            "Última atualização: " + data.toLocaleString("pt-BR")
+
+        // KPI HARDWARE
+
+        document.getElementById("cpuAtual").innerHTML =
+            servidor.atual.cpu + "%";
+
+        document.getElementById("cpuPenultima").innerHTML =
+            servidor.penultima.cpu + "%";
+
+
+        document.getElementById("ramAtual").innerHTML =
+            servidor.atual.ram + "%";
+
+        document.getElementById("ramPenultima").innerHTML =
+            servidor.penultima.ram + "%";
+
+
+        document.getElementById("discoAtual").innerHTML =
+            servidor.atual.disco + "%";
+
+        document.getElementById("discoPenultima").innerHTML =
+            servidor.penultima.disco + "%";
+
+
+
+        // KPI REDE
+
+        document.getElementById("pacotesAtual").innerHTML =
+            servidor.atual.pacotes_perdidos + " pkt/s";
+
+        document.getElementById("pacotesPenultima").innerHTML =
+            servidor.penultima.pacotes_perdidos + " pkt/s";
+
+
+        document.getElementById("recebidaAtual").innerHTML =
+            servidor.atual.rede_recebida + " KB/s";
+
+        document.getElementById("recebidaPenultima").innerHTML =
+            servidor.penultima.rede_recebida + " KB/s";
+
+
+        document.getElementById("enviadaAtual").innerHTML =
+            servidor.atual.rede_enviada + " KB/s";
+
+        document.getElementById("enviadaPenultima").innerHTML =
+            servidor.penultima.rede_enviada + " KB/s";
+
+
+
+        atualizarCorDispersao(
+            "cpuVariacao",
+            servidor.variacao.cpu,
+            "%"
+        );
+
+
+        atualizarCorDispersao(
+            "ramVariacao",
+            servidor.variacao.ram,
+            "%"
+        );
+
+
+        atualizarCorDispersao(
+            "discoVariacao",
+            servidor.variacao.disco,
+            "%"
+        );
+
+        atualizarCorDispersao(
+            "pacotesVariacao",
+            servidor.variacao.pacotes_perdidos,
+            " pkt/s"
+        );
+        atualizarCorDispersao(
+            "recebidaVariacao",
+            servidor.variacao.rede_recebida,
+            " KB/s"
+        );
+
+
+        atualizarCorDispersao(
+            "enviadaVariacao",
+            servidor.variacao.rede_enviada,
+            " KB/s"
+        );
+
+        // ALTERAÇÕES IDENTIFICADAS
+
+
+        atualizarAlteracao(
+            "cpuAlteracao",
+            "cpuAlteracaoVariacao",
+            servidor.penultima.cpu,
+            servidor.atual.cpu,
+            servidor.variacao.cpu,
+            "%"
+        );
+
+
+        atualizarAlteracao(
+            "ramAlteracao",
+            "ramAlteracaoVariacao",
+            servidor.penultima.ram,
+            servidor.atual.ram,
+            servidor.variacao.ram,
+            "%"
+        );
+
+
+        atualizarAlteracao(
+            "discoAlteracao",
+            "discoAlteracaoVariacao",
+            servidor.penultima.disco,
+            servidor.atual.disco,
+            servidor.variacao.disco,
+            "%"
+        );
+
+
+        atualizarAlteracao(
+            "pacotesAlteracao",
+            "pacotesAlteracaoVariacao",
+            servidor.penultima.pacotes_perdidos,
+            servidor.atual.pacotes_perdidos,
+            servidor.variacao.pacotes_perdidos,
+            " pkt/s"
+        );
+
+
+        atualizarAlteracao(
+            "recebidaAlteracao",
+            "recebidaAlteracaoVariacao",
+            servidor.penultima.rede_recebida,
+            servidor.atual.rede_recebida,
+            servidor.variacao.rede_recebida,
+            " KB/s"
+        );
+
+
+        atualizarAlteracao(
+            "enviadaAlteracao",
+            "enviadaAlteracaoVariacao",
+            servidor.penultima.rede_enviada,
+            servidor.atual.rede_enviada,
+            servidor.variacao.rede_enviada,
+            " KB/s"
+        );
+
+        atualizarGraficos(servidor);
+
+        atualizarStatus(servidor);
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        buscarDadosBucket();
+
+    });
+
+</script>
