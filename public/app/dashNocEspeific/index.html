@@ -22,7 +22,7 @@
         
     </style>
 </head>
-<body onload="selectButton('cpu');">
+<body onload="iniciar();">
     <aside class="navbar">
         <div class="logo">
             <img src="../../assets/icon/Logo.png"><span>Voltix</span>
@@ -70,11 +70,11 @@
                 </div>
             </label>
             <div class="server-name">
-                <b><span id="serverName">CEARÁ</span></b>
+                <b><span id="serverName">—</span></b>
             </div>
             <div class="day-qtd-alerts">
-                <b><span id="day">13/11/2026</span>
-                <span>alertas hoje: <span id="qtdAlerts">10</span></span></b>
+                <b><span id="day">—</span>
+                <span>alertas hoje: <span id="qtdAlerts">—</span></span></b>
             </div>
         </div>
         <div class="component-selection" id="componentSelection">
@@ -86,31 +86,31 @@
             </div>
             <div class="component-kpis">
                 <div>
-                    <b><span id="kpiSmallerName">status da CPU</span></b>
-                    <b><span id="kpiSmallerValue">CRITICO</span></b>
+                    <b><span id="kpiStatusName">status da CPU</span></b>
+                    <b><span id="kpiStatusValue">—</span></b>
                 </div>
                 <div>
-                    <b><span id="kpiBiggertName">Alertas criticos de CPU hoje <i class="ph ph-warning-diamond"></i></span></b>
-                    <b><span id="kpiBiggerValue">02</span></b>
+                    <b><span id="kpiCriticalName">Alertas criticos de CPU hoje <i class="ph ph-warning-diamond"></i></span></b>
+                    <b><span id="kpiCriticalValue">—</span></b>
                 </div>
                 <div>
-                    <b><span id="kpiBiggertName">CPU maior registro</span></b>
-                    <b><span id="kpiBiggerValue">80%</span></b>
+                    <b><span id="kpiHighestName">CPU maior registro</span></b>
+                    <b><span id="kpiHighestValue">—</span></b>
                 </div>
             </div>
             
             <div class="component-kpis">
                 <div>
-                    <b><span id="kpiAtualName">CPU atual</span></b>
-                    <b><span id="kpiAtualValue">100%</span></b>
+                    <b><span id="kpiCurrentName">CPU atual</span></b>
+                    <b><span id="kpiCurrentValue">—</span></b>
                 </div>
                 <div>
-                    <b><span id="kpiAtualName">Tempo desde o último alerta</span></b>
-                    <b><span id="kpiAtualValue">14 min</span></b>
+                    <b><span id="kpiLastAlertName">Tempo desde o último alerta</span></b>
+                    <b><span id="kpiLastAlertValue">—</span></b>
                 </div>
                 <div>
-                    <b><span id="kpiSmallerName">CPU menor registro</span></b>
-                    <b><span id="kpiSmallerValue">20%</span></b>
+                    <b><span id="kpiLowestName">CPU menor registro</span></b>
+                    <b><span id="kpiLowestValue">—</span></b>
                 </div>
             </div>
         </div>

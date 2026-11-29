@@ -352,3 +352,16 @@
             width: 90%;
             height: 20%;
         }
+
+        /* Cores do KPI de status (CRÍTICO / ATENÇÃO / BAIXO / NORMAL / SEM DADOS) */
+        .specific-dash-content .middle .component-kpis .status-critical { color: #dc2626; }
+        .specific-dash-content .middle .component-kpis .status-warning  { color: #d97706; }
+        .specific-dash-content .middle .component-kpis .status-low      { color: var(--blue-600); }
+        .specific-dash-content .middle .component-kpis .status-normal   { color: #16a34a; }
+        .specific-dash-content .middle .component-kpis .status-unknown  { color: var(--slate-500); }
+
+        /* Nomes de KPI mais longos (ex.: "Alertas críticos de LOST PACKGES hoje") não estouram o cartão */
+        .specific-dash-content .middle .component-kpis div b:first-child {
+            font-size: 22px;
+            text-align: center;
+        }

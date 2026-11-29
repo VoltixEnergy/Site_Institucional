@@ -1,209 +1,329 @@
+// ============================================================================
+// DASH NOC ESPECÍFICA
+//
+// De onde vem cada coisa:
+//   - gráfico principal e KPIs ......... JSON do Gold (S3): noc/<id_da_empresa>.json  (gerado pela ETL etls2g.py)
+//   - botões de componente ............. métricas cadastradas da instância (banco, via API)
+//   - barras, rosca e "alertas hoje" ... alertas gravados no banco (via API)
+//
+// Qual servidor mostrar: ?instancia=<id da instância> na URL. Sem o parâmetro, usa a primeira da empresa.
+// ============================================================================
+
 const idEmpresa = sessionStorage.getItem("ID_EMPRESA");
-var atualComponent = 'cpu';
 
-async function header() {
-    const qtdAlerts = document.getElementById("qtdAlerts");
-    qtdAlerts.innerHTML = contagemTodayAlerts();
+// ---- Configuração do Gold (S3) --------------------------------------------
+const BUCKET_GOLD = "voltix-s3-bucket-sptech-gold"; // <- confira se é este o nome do seu bucket Gold
+const ARQUIVO_NOC = `noc/${idEmpresa}.json`;
+const ATUALIZAR_A_CADA_MS = 60 * 1000; // recarrega o JSON do Gold de tempos em tempos
+const MINUTOS_SEM_DADOS = 15;          // última leitura mais velha que isso = servidor sem dados recentes
 
-    const date = new Date();
+// Cada botão da tela: nome da métrica (= especificacao.nome no banco e chave no JSON do Gold)
+const COMPONENTES = {
+    cpu:         { metrica: "cpu_use_percent",    botao: "cpuButton",         texto: "CPU",           icone: "ph-cpu",          fonte: null },
+    ram:         { metrica: "ram_use_percent",    botao: "ramButton",         texto: "RAM",           icone: "ph-memory",       fonte: null },
+    disk:        { metrica: "disk_use_percent",   botao: "diskButton",        texto: "DISCO",         icone: "ph-disc",         fonte: null },
+    upload:      { metrica: "network_sent",       botao: "uploadButton",      texto: "UPLOAD",        icone: "ph-cell-signal-full", fonte: "23px" },
+    download:    { metrica: "network_received",   botao: "downloadButton",    texto: "DOWNLOAD",      icone: "ph-wifi-high",    fonte: "18px" },
+    lostPackges: { metrica: "package_drop_total", botao: "lostPackgesButton", texto: "LOST PACKGES",  icone: "ph-wifi-x",       fonte: "15px" },
+};
 
-    const day = document.getElementById("day");
-    day.innerHTML = `${date.getDay()}/${date.getMonth() + 1}/${date.getFullYear()}`;
+const STATUS = {
+    critical: { texto: "CRÍTICO",  classe: "status-critical" },
+    warning:  { texto: "ATENÇÃO",  classe: "status-warning" },
+    low:      { texto: "BAIXO",    classe: "status-low" },
+    normal:   { texto: "NORMAL",   classe: "status-normal" },
+    unknown:  { texto: "SEM DADOS", classe: "status-unknown" },
+    offline:  { texto: "SEM DADOS RECENTES", classe: "status-unknown" },
+};
+
+var atualComponent = "cpu";
+var instancia = null;        // { id, endereco_mac }
+var macDaInstancia = null;   // E0:D5:5D:AA:58:E3
+var metricasDoBanco = [];    // métricas cadastradas da instância
+var noc = null;              // JSON do Gold (chave "noc")
+
+const graficos = { line: null, lineComponent: null, bar: null, doughnut: null };
+
+// ============================================================================
+// INÍCIO
+// ============================================================================
+async function iniciar() {
+    try {
+        instancia = await descobrirInstancia();
+        if (!instancia) {
+            mostrarSemDados("Nenhum servidor encontrado para esta empresa.");
+            return;
+        }
+        macDaInstancia = formatarMac(instancia.endereco_mac);
+        document.getElementById("serverName").innerHTML = macDaInstancia;
+
+        metricasDoBanco = (await buscarMetricasPeloInstanciaId(instancia.id)) || [];
+        const disponiveis = await buttons();
+
+        if (disponiveis.length === 0) {
+            mostrarSemDados("Este servidor não tem métricas cadastradas.");
+            return;
+        }
+
+        noc = await carregarNoc();
+
+        // Mantém o componente atual se ele existir nesse servidor; senão, o primeiro botão disponível
+        selectButton(disponiveis.includes(atualComponent) ? atualComponent : disponiveis[0]);
+
+        setInterval(atualizarDados, ATUALIZAR_A_CADA_MS);
+    } catch (erro) {
+        console.error("Erro ao iniciar a dashboard:", erro);
+        mostrarSemDados("Não foi possível carregar a dashboard.");
+    }
 }
 
+async function descobrirInstancia() {
+    const idDaUrl = new URLSearchParams(window.location.search).get("instancia");
+
+    if (idDaUrl) {
+        const encontrada = await buscarInstancia(idDaUrl);
+        return encontrada;
+    }
+
+    const todas = await buscarInstancias();
+    return todas && todas.length > 0 ? todas[0] : null;
+}
+
+// Recarrega só o que muda sozinho: o JSON do Gold (gráfico principal + KPIs) e o contador do cabeçalho
+async function atualizarDados() {
+    const novo = await carregarNoc();
+    if (novo) {
+        noc = novo;
+        lineGrafic();
+        kpis();
+    }
+    header();
+}
+
+// ============================================================================
+// CABEÇALHO
+// ============================================================================
+async function header() {
+    const qtdAlerts = document.getElementById("qtdAlerts");
+    const quantidade = await contagemTodayAlerts();
+    qtdAlerts.innerHTML = quantidade === null ? "—" : quantidade;
+
+    const date = new Date();
+    const dia = String(date.getDate()).padStart(2, "0");
+    const mes = String(date.getMonth() + 1).padStart(2, "0");
+
+    document.getElementById("day").innerHTML = `${dia}/${mes}/${date.getFullYear()}`;
+}
+
+// ============================================================================
+// BOTÕES (um por métrica cadastrada na instância)
+// ============================================================================
 async function buttons() {
-    try {
-        const metricas = buscarMetricasPeloInstanciaId(idEmpresa);
-        const componentSelection = document.getElementById("componentSelection");
+    const componentSelection = document.getElementById("componentSelection");
+    componentSelection.innerHTML = "";
 
-    if (metricas.lenght <= 0) {
-        console.log("não há metricas nessa instancia, processo encerrado!")
-        return;
-    } 
-    for (let metrica of metricas) {
-        if (metrica.nome == "cpu_use_percent") {
-            componentSelection.innerHTML += `
+    const nomesNoBanco = metricasDoBanco.map((m) => m.nome);
+    const disponiveis = [];
 
-            <button id="cpuButton" onclick="selectButton('cpu')">
-                <b>CPU</b>
-                <i class="ph ph-cpu"></i>
+    for (const [chave, comp] of Object.entries(COMPONENTES)) {
+        if (!nomesNoBanco.includes(comp.metrica)) continue;
+
+        const estilo = comp.fonte ? ` style="font-size: ${comp.fonte};"` : "";
+        componentSelection.innerHTML += `
+
+            <button id="${comp.botao}" onclick="selectButton('${chave}')">
+                <b${estilo}>${comp.texto}</b>
+                <i class="ph ${comp.icone}"></i>
             </button>
 
             `;
-        } else if (metrica.nome == "ram_use_percent") {
-            componentSelection.innerHTML += `
-
-            <button id="ramButton" onclick="selectButton('ram')">
-                <b>RAM</b>
-                <i class="ph ph-memory"></i>
-            </button>
-
-            `;
-        } else if (metrica.nome == "disk_use_percent") {
-            componentSelection.innerHTML += `
-
-            <button id="diskButton" onclick="selectButton('disk')">
-                <b>DISCO</b>
-                <i class="ph ph-disc"></i>
-            </button>
-
-            `;
-        } else if (metrica.nome == "network_sent") {
-            componentSelection.innerHTML += `
-
-            <button id="uploadButton" onclick="selectButton('upload')">
-                <b style="font-size: 23px;">UPLOAD</b>
-                <i class="ph ph-cell-signal-full"></i>
-            </button>
-
-            `;
-        } else if (metrica.nome == "network_received") {
-            componentSelection.innerHTML += `
-
-            <button id="downloadButton" onclick="selectButton('download')">
-                <b style="font-size: 18px;">DOWNLOAD</b>
-                <i class="ph ph-wifi-high"></i>
-            </button>
-
-            `;
-        } else if (metrica.nome == "package_drop_total") {
-            componentSelection.innerHTML += `
-
-            <button id="lostPackgesButton" onclick="selectButton('lostPackges')">
-                <b style="font-size: 15px;">LOST PACKGES</b>
-                <i class="ph ph-wifi-x"></i>
-            </button>
-
-            `;
-        }
+        disponiveis.push(chave);
     }
-    } catch {
 
-    }
+    return disponiveis;
 }
 
 function selectButton(component) {
-    try{
-        const cpu = document.getElementById("cpuButton");
-        const ram = document.getElementById("ramButton");
-        const disk = document.getElementById("diskButton");
-        const upload = document.getElementById("uploadButton");
-        const download = document.getElementById("downloadButton");
-        const lostPackges = document.getElementById("lostPackgesButton");
+    if (!COMPONENTES[component]) return;
 
+    atualComponent = component;
 
-    if (component == "cpu") {
-        atualComponent = 'cpu';
-        cpu.classList.add("selected");
-        ram.classList.remove("selected");
-        disk.classList.remove("selected");
-        upload.classList.remove("selected");
-        download.classList.remove("selected");
-        lostPackges.classList.remove("selected");
-    } else if (component == "ram") {
-        atualComponent = 'ram';
-        cpu.classList.remove("selected");
-        ram.classList.add("selected");
-        disk.classList.remove("selected");
-        upload.classList.remove("selected");
-        download.classList.remove("selected");
-        lostPackges.classList.remove("selected");
-    } else if (component == "disk") {
-        atualComponent = 'disk';
-        cpu.classList.remove("selected");
-        ram.classList.remove("selected");
-        disk.classList.add("selected");
-        upload.classList.remove("selected");
-        download.classList.remove("selected");
-        lostPackges.classList.remove("selected");
-    } else if (component == "upload") {
-        atualComponent = 'upload';
-        cpu.classList.remove("selected");
-        ram.classList.remove("selected");
-        disk.classList.remove("selected");
-        upload.classList.add("selected");
-        download.classList.remove("selected");
-        lostPackges.classList.remove("selected");
-    } else if (component == "download") {
-        atualComponent = 'download';
-        cpu.classList.remove("selected");
-        ram.classList.remove("selected");
-        disk.classList.remove("selected");
-        upload.classList.remove("selected");
-        download.classList.add("selected");
-        lostPackges.classList.remove("selected");
-    } else if (component == "lostPackges") {
-        atualComponent = 'lostPackges';
-        cpu.classList.remove("selected");
-        ram.classList.remove("selected");
-        disk.classList.remove("selected");
-        upload.classList.remove("selected");
-        download.classList.remove("selected");
-        lostPackges.classList.add("selected");
+    for (const [chave, comp] of Object.entries(COMPONENTES)) {
+        const botao = document.getElementById(comp.botao);
+        if (botao) botao.classList.toggle("selected", chave === component);
     }
-    }
-    catch{}
+
     lineGrafic();
+    kpis();
     barGrafic();
     doughnutGrafic();
     header();
 }
 
-async function lineGrafic() {
-    var unitOfMeasurement = "%";
-    var title = `DADOS DE CPU (%) NAS ÚLTIMAS 5 HORAS`;
-    let max = 80;
-    let min = 20;
+// ============================================================================
+// DADOS DO COMPONENTE ATUAL (vindos do JSON do Gold)
+// ============================================================================
+function dadosDoComponente() {
+    if (!noc || !macDaInstancia) return null;
 
-    const value = document
-        .getElementById('lineGrafic')
-        .getContext("2d");
+    const servidor = noc.servers[macDaInstancia];
+    if (!servidor) return null;
 
-    const lineGrafic = new Chart(value, {
+    const metrica = servidor.metrics[COMPONENTES[atualComponent].metrica];
+    if (!metrica) return null;
+
+    return { servidor, metrica };
+}
+
+function nomeDoComponente() {
+    return COMPONENTES[atualComponent].texto;
+}
+
+function formatarValor(valor, unidade) {
+    if (valor === null || valor === undefined) return "—";
+
+    const numero = Number(valor).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+    return unidade === "%" ? `${numero}%` : `${numero} ${unidade || ""}`.trim();
+}
+
+function formatarTempoDesde(iso) {
+    if (!iso) return "Nenhum";
+
+    const minutos = Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 60000));
+
+    if (minutos < 1) return "agora";
+    if (minutos < 60) return `${minutos} min`;
+
+    const horas = Math.floor(minutos / 60);
+    if (horas < 24) return `${horas} h ${String(minutos % 60).padStart(2, "0")} min`;
+
+    return `${Math.floor(horas / 24)} d`;
+}
+
+function formatarMac(mac) {
+    const limpo = String(mac || "").replace(/[:-]/g, "").toUpperCase();
+    return limpo.match(/.{1,2}/g)?.join(":") || "";
+}
+
+function definirKpi(idNome, idValor, nome, valor, classe) {
+    document.getElementById(idNome).innerHTML = nome;
+
+    const elValor = document.getElementById(idValor);
+    elValor.innerHTML = valor;
+    elValor.className = classe || "";
+}
+
+// ============================================================================
+// KPIs
+// ============================================================================
+function kpis() {
+    const nome = nomeDoComponente();
+    const dados = dadosDoComponente();
+
+    if (!dados) {
+        definirKpi("kpiStatusName", "kpiStatusValue", `status da ${nome}`, "—");
+        definirKpi("kpiCriticalName", "kpiCriticalValue", `Alertas críticos de ${nome} hoje <i class="ph ph-warning-diamond"></i>`, "—");
+        definirKpi("kpiHighestName", "kpiHighestValue", `${nome} maior registro`, "—");
+        definirKpi("kpiCurrentName", "kpiCurrentValue", `${nome} atual`, "—");
+        definirKpi("kpiLastAlertName", "kpiLastAlertValue", "Tempo desde o último alerta", "—");
+        definirKpi("kpiLowestName", "kpiLowestValue", `${nome} menor registro`, "—");
+        return;
+    }
+
+    const { servidor, metrica } = dados;
+    const k = metrica.kpis;
+    const horas = noc.window_hours;
+
+    const semDadosRecentes = (Date.now() - Date.parse(servidor.last_update)) > MINUTOS_SEM_DADOS * 60000;
+    const status = STATUS[semDadosRecentes ? "offline" : k.status] || STATUS.unknown;
+
+    definirKpi("kpiStatusName", "kpiStatusValue", `status da ${nome}`, status.texto, status.classe);
+    definirKpi("kpiCriticalName", "kpiCriticalValue",
+        `Alertas críticos de ${nome} hoje <i class="ph ph-warning-diamond"></i>`,
+        String(k.critical_alerts_today).padStart(2, "0"));
+    definirKpi("kpiHighestName", "kpiHighestValue", `${nome} maior registro (${horas}h)`, formatarValor(k.highest, metrica.unit));
+    definirKpi("kpiCurrentName", "kpiCurrentValue", `${nome} atual`, formatarValor(k.current, metrica.unit));
+    definirKpi("kpiLastAlertName", "kpiLastAlertValue", "Tempo desde o último alerta", formatarTempoDesde(k.last_alert_at));
+    definirKpi("kpiLowestName", "kpiLowestValue", `${nome} menor registro (${horas}h)`, formatarValor(k.lowest, metrica.unit));
+}
+
+// ============================================================================
+// GRÁFICO PRINCIPAL
+// ============================================================================
+function lineGrafic() {
+    const nome = nomeDoComponente();
+    const dados = dadosDoComponente();
+    const canvas = document.getElementById("lineGrafic");
+
+    if (!dados) {
+        destruirGrafico("line");
+        escreverNoCanvas(canvas, `Sem dados de ${nome} para exibir`);
+        return;
+    }
+
+    const { metrica } = dados;
+    const unitOfMeasurement = metrica.unit;
+    const title = `DADOS DE ${nome} (${unitOfMeasurement}) NAS ÚLTIMAS ${noc.window_hours} HORAS`;
+
+    const labels = noc.labels.map((iso) =>
+        new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+    );
+    const max = labels.map(() => metrica.max);
+    const min = labels.map(() => metrica.min);
+
+    // Mesmo componente já desenhado: só troca os dados (sem piscar a cada atualização)
+    if (graficos.line && graficos.lineComponent === atualComponent) {
+        graficos.line.data.labels = labels;
+        graficos.line.data.datasets[0].data = metrica.chart;
+        graficos.line.data.datasets[1].data = max;
+        graficos.line.data.datasets[2].data = min;
+        graficos.line.update("none");
+        return;
+    }
+
+    destruirGrafico("line");
+    limparCanvas(canvas);
+
+    const valorMaximoVisivel = Math.max(metrica.max ?? 0, ...metrica.chart.filter((v) => v !== null));
+    const eixoY = unitOfMeasurement === "%"
+        ? { min: 0, max: 100 }
+        : { min: 0, suggestedMax: Math.ceil(valorMaximoVisivel * 1.1) || 1 };
+
+    graficos.lineComponent = atualComponent;
+    graficos.line = new Chart(canvas.getContext("2d"), {
         type: "line",
         data: {
-            labels: [
-                '5h', '4h', '3h', '2h', '1h'
-            ],
+            labels: labels,
             datasets: [
                 {
-                    label: "CPU atual",
-                    data: [
-                        40, 50, 50, 30, 100
-                    ],
+                    label: `${nome} atual`,
+                    data: metrica.chart,
                     borderColor: "#ea580c",
                     backgroundColor: "#fb923c",
                     borderWidth: 3,
                     order: 1, // Prioridade maior (aparece na frente)
+                    spanGaps: false, // intervalo sem leitura aparece como buraco, não como 0
+                    pointRadius: 2,
+                    tension: 0.2,
                 },
                 {
-                    label: "CPU Max",
-                    data: [
-                        max,max,max,max,max
-                    ],
+                    label: `${nome} Max`,
+                    data: max,
                     borderColor: "#1e3a8a",
-                    
                     borderWidth: 2,
                     order: 2, // Prioridade menor (fica atrás)
-                    borderWidth: 2,
                     borderDash: [5, 5],
-
                     pointRadius: 0, // Remove os pontos
                     fill: false
                 },
                 {
-                    label: "CPU Min",
-                    data: [
-                        min,min,min,min,min
-                    ],
+                    label: `${nome} Min`,
+                    data: min,
                     borderColor: "#1e3a8a",
-                    
                     borderWidth: 2,
-                    order: 2, // Prioridade menor (fica atrás)
-                    borderWidth: 2,
+                    order: 2,
                     borderDash: [5, 5],
-
-                    pointRadius: 0, // Remove os pontos
+                    pointRadius: 0,
                     fill: false
                 },
             ],
@@ -216,87 +336,53 @@ async function lineGrafic() {
                     display: true,
                     text: title,
                     color: "#000",
-                    font: {
-                        size: 20,
-                        weight: "bold"
-                    },
+                    font: { size: 20, weight: "bold" },
                     padding: 15
                 },
             },
 
             scales: {
                 x: {
-                    ticks: {
-                        color: "#000"
-                    },
-                    title: {
-                        display: true,
-                        text: "Hora",
-                        color: "#000"
-                    }
+                    ticks: { color: "#000", maxTicksLimit: 12, maxRotation: 0 },
+                    title: { display: true, text: "Hora", color: "#000" }
                 },
 
                 y: {
                     beginAtZero: true,
-                    max: 100,
-                    min: 0,
-                    ticks: {
-                        color: "#000"
-                    },
-                    title: {
-                        display: true,
-                        text: unitOfMeasurement,
-                        color: "#000"
-                    }
+                    ...eixoY,
+                    ticks: { color: "#000" },
+                    title: { display: true, text: unitOfMeasurement, color: "#000" }
                 }
             }
         },
     });
 }
 
+// ============================================================================
+// BARRAS: alertas por mês (banco)
+// ============================================================================
 async function barGrafic() {
-    const title = "Alertas totais de CPU de CEARÁ";
+    const componenteDaChamada = atualComponent;
+    const title = `Alertas totais de ${nomeDoComponente()} de ${macDaInstancia}`;
 
-    const value = document
-        .getElementById('barGrafic')
-        .getContext("2d");
+    const hoje = new Date();
 
-    const date = new Date();
+    // Do mês mais antigo (hoje - 3) até o atual, já com o ano certo na virada de ano
+    const meses = [3, 2, 1, 0].map((atras) => new Date(hoje.getFullYear(), hoje.getMonth() - atras, 1));
 
-    const monthLess1 = new Date(date.getFullYear(), date.getMonth() - 1, 1);
-    const monthLess2 = new Date(date.getFullYear(), date.getMonth() - 2, 1);
-    const monthLess3 = new Date(date.getFullYear(), date.getMonth() - 3, 1);
+    const quantidades = await Promise.all(
+        meses.map((m) => contagemAlrtasMensais(componenteDaChamada, m.getFullYear(), m.getMonth() + 1))
+    );
 
-    // Meses por extenso
-    const monthExtensive = date.toLocaleString('pt-BR', { month: 'long' });
-    const monthLess1Extensive = monthLess1.toLocaleString('pt-BR', { month: 'long' });
-    const monthLess2Extensive = monthLess2.toLocaleString('pt-BR', { month: 'long' });
-    const monthLess3Extensive = monthLess3.toLocaleString('pt-BR', { month: 'long' });
+    if (componenteDaChamada !== atualComponent) return; // o usuário já trocou de componente
 
-    // Meses numéricos
-    const monthNumber = date.getMonth() + 1;
-    const monthLess1Number = monthLess1.getMonth() + 1;
-    const monthLess2Number = monthLess2.getMonth() + 1;
-    const monthLess3Number = monthLess3.getMonth() + 1;
+    destruirGrafico("bar");
 
-    // Busca as quantidades simultaneamente
-    const quantidades = await Promise.all([
-        contagemAlrtasMensais(atualComponent, monthLess3Number),
-        contagemAlrtasMensais(atualComponent, monthLess2Number),
-        contagemAlrtasMensais(atualComponent, monthLess1Number),
-        contagemAlrtasMensais(atualComponent, monthNumber)
-    ]);
-
-    const barGrafic = new Chart(value, {
+    graficos.bar = new Chart(document.getElementById("barGrafic").getContext("2d"), {
         type: "bar",
 
         data: {
-            labels: [
-                monthLess3Extensive,
-                monthLess2Extensive,
-                monthLess1Extensive,
-                monthExtensive
-            ],
+            labels: meses.map((m) => m.toLocaleString("pt-BR", { month: "long" })),
 
             datasets: [
                 {
@@ -318,67 +404,56 @@ async function barGrafic() {
                     display: true,
                     text: title,
                     color: "#000",
-                    font: {
-                        size: 20,
-                        weight: "bold"
-                    },
+                    font: { size: 20, weight: "bold" },
                     padding: 15
                 },
 
                 legend: {
                     display: true,
                     position: "bottom",
-                    labels: {
-                        color: "#000",
-                        font: {
-                            size: 12
-                        }
-                    }
+                    labels: { color: "#000", font: { size: 12 } }
                 }
             },
 
             scales: {
                 y: {
                     beginAtZero: true,
-                    ticks: {
-                        color: "#000",
-                        precision: 0
-                    },
-                    title: {
-                        display: true,
-                        text: "Quantidade de alertas",
-                        color: "#000"
-                    }
+                    ticks: { color: "#000", precision: 0 },
+                    title: { display: true, text: "Quantidade de alertas", color: "#000" }
                 }
             }
         }
     });
 }
 
+// ============================================================================
+// ROSCA: proporção por tipo de alerta (banco)
+// ============================================================================
 async function doughnutGrafic() {
-    var title = "Proporção dos alertas de CPU de CEARA";
-
-    const value = document
-        .getElementById('doughnutGrafic')
-        .getContext("2d");
+    const componenteDaChamada = atualComponent;
+    const title = `Proporção dos alertas de ${nomeDoComponente()} de ${macDaInstancia}`;
 
     const data = await Promise.all([
-        contagemAlrtasByType(atualComponent, -1),
-        contagemAlrtasByType(atualComponent, 0),
-        contagemAlrtasByType(atualComponent, 1)
+        contagemAlrtasByType(componenteDaChamada, -1),
+        contagemAlrtasByType(componenteDaChamada, 0),
+        contagemAlrtasByType(componenteDaChamada, 1)
     ]);
-    
-    const doughnutGrafic = new Chart(value, {
+
+    if (componenteDaChamada !== atualComponent) return;
+
+    destruirGrafico("doughnut");
+
+    graficos.doughnut = new Chart(document.getElementById("doughnutGrafic").getContext("2d"), {
         type: "doughnut",
 
         data: {
-            labels: ['Abaixo do limite mínimo', 'Perto do limite maximo', 'Acima do limite maximo'],
+            labels: ["Abaixo do limite mínimo", "Perto do limite maximo", "Acima do limite maximo"],
 
             datasets: [
                 {
                     label: "Qtd. Alertas",
                     data: data,
-                    backgroundColor: ["#3b82f6","#ffc013","#ff002b"],
+                    backgroundColor: ["#3b82f6", "#ffc013", "#ff002b"],
                     borderWidth: 2,
                     order: 2
                 },
@@ -393,174 +468,138 @@ async function doughnutGrafic() {
                     display: true,
                     text: title,
                     color: "#000",
-                    font: {
-                        size: 16,
-                        weight: "bold"
-                    },
+                    font: { size: 16, weight: "bold" },
                     padding: 15
                 },
 
                 legend: {
                     display: true,
                     position: "bottom",
-                    labels: {
-                        color: "#000",
-                        font: {
-                            size: 12
-                        }
-                    }
+                    labels: { color: "#000", font: { size: 12 } }
                 }
             },
         }
     });
 }
 
-async function buscarMetricasPeloInstanciaId(id) {
+// ============================================================================
+// AUXILIARES DE TELA
+// ============================================================================
+function destruirGrafico(nome) {
+    if (graficos[nome]) {
+        graficos[nome].destroy();
+        graficos[nome] = null;
+    }
+    if (nome === "line") graficos.lineComponent = null;
+}
+
+function limparCanvas(canvas) {
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function escreverNoCanvas(canvas, texto) {
+    limparCanvas(canvas);
+
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#64748b";
+    ctx.font = "20px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(texto, canvas.width / 2, canvas.height / 2);
+}
+
+function mostrarSemDados(mensagem) {
+    document.getElementById("serverName").innerHTML = macDaInstancia || "—";
+    document.getElementById("componentSelection").innerHTML = "";
+    destruirGrafico("line");
+    destruirGrafico("bar");
+    destruirGrafico("doughnut");
+    escreverNoCanvas(document.getElementById("lineGrafic"), mensagem);
+    kpis();
+}
+
+// ============================================================================
+// REQUISIÇÕES
+// ============================================================================
+async function postar(rota, corpo) {
     try {
-        const res = await fetch("/empresa/buscarMetricasPeloInstanciaId", {
+        const res = await fetch(`/empresas/${rota}`, {
             method: "POST",
             credentials: "include",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({
-                id: id
-            })
+            body: JSON.stringify(corpo)
         });
 
         if (!res.ok) {
-            console.log("Houve um erro ao tentar pegar as métricas");
+            console.log(`Houve um erro na requisição ${rota} (${res.status})`);
             return null;
         }
 
-        const metricas = await res.json();
-
-        return metricas.dados;
+        const json = await res.json();
+        return json.dados;
 
     } catch (erro) {
         console.error("Erro na requisição:", erro);
         return null;
     }
+}
+
+async function buscarInstancias() {
+    return await postar("buscarInstancias", {});
+}
+
+async function buscarInstancia(instanciaId) {
+    const dados = await postar("buscarInstancia", { instanciaId: instanciaId });
+    return dados && dados.length > 0 ? dados[0] : null;
+}
+
+async function buscarMetricasPeloInstanciaId(id) {
+    return await postar("buscarMetricasPeloInstanciaId", { id: id });
 }
 
 async function buscarAlertas(componentType, id) {
-    try {
-        const res = await fetch("/empresa/buscarAlertas", {
-            method: "POST",
-            credentials: "include",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                componentType: componentType,
-                id: id
-            })
-        });
-
-        if (!res.ok) {
-            console.log("Houve um erro ao tentar buscar os alertas");
-            return null;
-        }
-
-        const alertas = await res.json();
-
-        return alertas.dados;
-
-    } catch (erro) {
-        console.error("Erro na requisição:", erro);
-        return null;
-    }
+    return await postar("buscarAlertas", { componentType: componentType, id: id });
 }
 
-async function contagemAlrtasMensais(component, month) {
-    try {
-        const res = await fetch("/empresa/contagemAlrtasMensais", {
-            method: "POST",
-            credentials: "include",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                component: component,
-                month: month
-            })
-        });
+async function contagemAlrtasMensais(component, year, month) {
+    const dados = await postar("contagemAlrtasMensais", {
+        component: component,
+        instanciaId: instancia.id,
+        year: year,
+        month: month
+    });
 
-        if (!res.ok) {
-            console.log("Houve um erro ao tentar buscar os alertas");
-            return null;
-        }
-
-        const contagem = await res.json();
-
-        return contagem.dados[0].quantidade;
-
-    } catch (erro) {
-        console.error("Erro na requisição:", erro);
-        return null;
-    }
+    return dados && dados.length > 0 ? Number(dados[0].quantidade) : 0;
 }
 
 async function contagemAlrtasByType(component, type) {
-    try {
-        const res = await fetch("/empresa/contagemAlrtasByType", {
-            method: "POST",
-            credentials: "include",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                component: component,
-                type: type
-            })
-        });
+    const dados = await postar("contagemAlrtasByType", {
+        component: component,
+        instanciaId: instancia.id,
+        type: type
+    });
 
-        if (!res.ok) {
-            console.log("Houve um erro ao tentar buscar os alertas");
-            return null;
-        }
-
-        const contagem = await res.json();
-
-        return contagem.dados[0].quantidade;
-
-    } catch (erro) {
-        console.error("Erro na requisição:", erro);
-        return null;
-    }
+    return dados && dados.length > 0 ? Number(dados[0].quantidade) : 0;
 }
 
 async function contagemTodayAlerts() {
-    try {
-        const res = await fetch("/empresa/contagemAlrtasByType", {
-            method: "POST",
-            credentials: "include",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-            })
-        });
+    const dados = await postar("contagemTodayAlerts", { instanciaId: instancia.id });
 
-        if (!res.ok) {
-            console.log("Houve um erro ao tentar buscar os alertas");
-            return null;
-        }
-
-        const contagem = await res.json();
-
-        return contagem.dados[0].quantidade;
-
-    } catch (erro) {
-        console.error("Erro na requisição:", erro);
-        return null;
-    }
+    return dados && dados.length > 0 ? Number(dados[0].quantidade) : null;
 }
 
-async function buscarArquivoS3(bucketName,nomeArquivo) {
+async function carregarNoc() {
+    const arquivo = await buscarArquivoS3(BUCKET_GOLD, ARQUIVO_NOC);
+    return arquivo ? arquivo.noc : null;
+}
+
+async function buscarArquivoS3(bucketName, nomeArquivo) {
     try {
         const resposta = await fetch(
-            `https://${bucketName}.s3.us-east-1.amazonaws.com/${nomeArquivo}`
+            `https://${bucketName}.s3.us-east-1.amazonaws.com/${nomeArquivo}`,
+            { cache: "no-store" }
         );
 
         if (!resposta.ok) {
@@ -573,5 +612,6 @@ async function buscarArquivoS3(bucketName,nomeArquivo) {
 
     } catch (erro) {
         console.error(erro);
+        return null;
     }
 }

@@ -152,13 +152,62 @@ async function desativarCodigo(req, res) {
   }
 }
 
-async function buscarMetricasPeloInstanciaId(req, res) {
-  const { id } = req.params
+// ---------------------- DASH NOC ESPECÍFICA ----------------------
+// Todas as rotas abaixo passam pelo jwtMiddleware.verify: a empresa vem do token (req.token),
+// nunca do que o navegador mandou, para um usuário não enxergar dados de outra empresa.
 
-  const retorno = { 
-    mensagem: "", 
-    dados: {}
+function respostaVazia() {
+  return { mensagem: "", dados: {} }
+}
+
+function erroInterno(res, retorno, e) {
+  console.error(e)
+  retorno.mensagem = "Algo deu errado. Tente novamente mais tarde."
+  return res.status(500).json(retorno)
+}
+
+async function buscarInstancias(req, res) {
+  const { companyId } = req.token
+  const retorno = respostaVazia()
+
+  try {
+    const resultado = await empresaModel.buscarInstancias(companyId)
+
+    retorno.dados = resultado
+    retorno.mensagem = resultado.length ? "" : "Nenhuma instância encontrada."
+
+    return res.status(200).json(retorno)
+  } catch (e) {
+    return erroInterno(res, retorno, e)
   }
+}
+
+async function buscarInstancia(req, res) {
+  const { companyId } = req.token
+  const { instanciaId } = req.body
+  const retorno = respostaVazia()
+
+  if (!instanciaId) {
+    retorno.mensagem = "ID da instância inválido."
+    return res.status(400).json(retorno)
+  }
+
+  try {
+    const resultado = await empresaModel.buscarInstanciaPorId(instanciaId, companyId)
+
+    retorno.dados = resultado
+    retorno.mensagem = resultado.length ? "" : "Instância não encontrada."
+
+    return res.status(resultado.length ? 200 : 404).json(retorno)
+  } catch (e) {
+    return erroInterno(res, retorno, e)
+  }
+}
+
+async function buscarMetricasPeloInstanciaId(req, res) {
+  const { companyId } = req.token
+  const { id } = req.body
+  const retorno = respostaVazia()
 
   if (!id) {
     retorno.mensagem = "ID inválido."
@@ -166,107 +215,125 @@ async function buscarMetricasPeloInstanciaId(req, res) {
   }
 
   try {
-    const resultado = await empresaModel.buscarMetricasPeloInstanciaId(id)
+    const resultado = await empresaModel.buscarMetricasPeloInstanciaId(id, companyId)
 
     retorno.dados = resultado
     retorno.mensagem = resultado.length ? "" : "Nenhuma metrica encontrada."
 
     return res.status(200).json(retorno)
   } catch (e) {
-    console.error(e)
-    retorno.mensagem = "Algo deu errado. Tente novamente mais tarde."
-    return res.status(500).json(retorno)
+    return erroInterno(res, retorno, e)
   }
 }
 
 async function buscarAlertas(req, res) {
-  const { componentType, id } = req.params
-
-  const retorno = { 
-    mensagem: "", 
-    dados: {}
-  }
+  const { companyId } = req.token
+  const { componentType, id } = req.body
+  const retorno = respostaVazia()
 
   if (!id) {
     retorno.mensagem = "ID inválido."
     return res.status(400).json(retorno)
   }
+  if (!empresaModel.nomeDaMetrica(componentType)) {
+    retorno.mensagem = "Componente inválido."
+    return res.status(400).json(retorno)
+  }
 
   try {
-    const resultado = await empresaModel.buscarAlertas(componentType, id)
+    const resultado = await empresaModel.buscarAlertas(componentType, id, companyId)
 
     retorno.dados = resultado
     retorno.mensagem = resultado.length ? "" : "Nenhum alerta encontrado."
 
     return res.status(200).json(retorno)
   } catch (e) {
-    console.error(e)
-    retorno.mensagem = "Algo deu errado. Tente novamente mais tarde."
-    return res.status(500).json(retorno)
+    return erroInterno(res, retorno, e)
   }
 }
 
 async function contagemAlrtasMensais(req, res) {
-  const { component, month } = req.params
+  const { companyId } = req.token
+  const { component, instanciaId } = req.body
+  const year = parseInt(req.body.year)
+  const month = parseInt(req.body.month)
+  const retorno = respostaVazia()
 
-  const retorno = { 
-    mensagem: "", 
-    dados: {}
+  if (!instanciaId) {
+    retorno.mensagem = "ID da instância inválido."
+    return res.status(400).json(retorno)
+  }
+  if (!empresaModel.nomeDaMetrica(component)) {
+    retorno.mensagem = "Componente inválido."
+    return res.status(400).json(retorno)
+  }
+  if (!year || !month || month < 1 || month > 12) {
+    retorno.mensagem = "Ano ou mês inválido."
+    return res.status(400).json(retorno)
   }
 
   try {
-    const resultado = await empresaModel.contagemAlrtasMensais(component, month)
+    const resultado = await empresaModel.contagemAlrtasMensais(component, instanciaId, companyId, year, month)
 
     retorno.dados = resultado
     retorno.mensagem = resultado.length ? "" : "Query vazia."
 
     return res.status(200).json(retorno)
   } catch (e) {
-    console.error(e)
-    retorno.mensagem = "Algo deu errado. Tente novamente mais tarde."
-    return res.status(500).json(retorno)
+    return erroInterno(res, retorno, e)
   }
 }
 
 async function contagemAlrtasByType(req, res) {
-  const { component, type } = req.params
+  const { companyId } = req.token
+  const { component, instanciaId } = req.body
+  const type = parseInt(req.body.type)
+  const retorno = respostaVazia()
 
-  const retorno = { 
-    mensagem: "", 
-    dados: {}
+  if (!instanciaId) {
+    retorno.mensagem = "ID da instância inválido."
+    return res.status(400).json(retorno)
+  }
+  if (!empresaModel.nomeDaMetrica(component)) {
+    retorno.mensagem = "Componente inválido."
+    return res.status(400).json(retorno)
+  }
+  if (![-1, 0, 1].includes(type)) {
+    retorno.mensagem = "Tipo de alerta inválido."
+    return res.status(400).json(retorno)
   }
 
   try {
-    const resultado = await empresaModel.contagemAlrtasByType(component, type)
+    const resultado = await empresaModel.contagemAlrtasByType(component, instanciaId, companyId, type)
 
     retorno.dados = resultado
     retorno.mensagem = resultado.length ? "" : "Query vazia."
 
     return res.status(200).json(retorno)
   } catch (e) {
-    console.error(e)
-    retorno.mensagem = "Algo deu errado. Tente novamente mais tarde."
-    return res.status(500).json(retorno)
+    return erroInterno(res, retorno, e)
   }
 }
 
 async function contagemTodayAlerts(req, res) {
-  const retorno = { 
-    mensagem: "", 
-    dados: {}
+  const { companyId } = req.token
+  const { instanciaId } = req.body
+  const retorno = respostaVazia()
+
+  if (!instanciaId) {
+    retorno.mensagem = "ID da instância inválido."
+    return res.status(400).json(retorno)
   }
 
   try {
-    const resultado = await empresaModel.contagemTodayAlerts()
+    const resultado = await empresaModel.contagemTodayAlerts(instanciaId, companyId)
 
     retorno.dados = resultado
     retorno.mensagem = resultado.length ? "" : "Query vazia."
 
     return res.status(200).json(retorno)
   } catch (e) {
-    console.error(e)
-    retorno.mensagem = "Algo deu errado. Tente novamente mais tarde."
-    return res.status(500).json(retorno)
+    return erroInterno(res, retorno, e)
   }
 }
 
@@ -275,6 +342,8 @@ module.exports = {
   buscarPorId,
   listar,
   cadastrarEmpresa,
+  buscarInstancias,
+  buscarInstancia,
   buscarMetricasPeloInstanciaId,
   buscarAlertas,
   contagemAlrtasMensais,
