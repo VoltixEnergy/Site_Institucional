@@ -152,9 +152,132 @@ async function desativarCodigo(req, res) {
   }
 }
 
+async function buscarMetricasPeloInstanciaId(req, res) {
+  const { id } = req.params
+
+  const retorno = { 
+    mensagem: "", 
+    dados: {}
+  }
+
+  if (!id) {
+    retorno.mensagem = "ID inválido."
+    return res.status(400).json(retorno)
+  }
+
+  try {
+    const resultado = await empresaModel.buscarMetricasPeloInstanciaId(id)
+
+    retorno.dados = resultado
+    retorno.mensagem = resultado.length ? "" : "Nenhuma metrica encontrada."
+
+    return res.status(200).json(retorno)
+  } catch (e) {
+    console.error(e)
+    retorno.mensagem = "Algo deu errado. Tente novamente mais tarde."
+    return res.status(500).json(retorno)
+  }
+}
+
+async function buscarAlertas(req, res) {
+  const { componentType, id } = req.params
+
+  const retorno = { 
+    mensagem: "", 
+    dados: {}
+  }
+
+  if (!id) {
+    retorno.mensagem = "ID inválido."
+    return res.status(400).json(retorno)
+  }
+
+  try {
+    const resultado = await empresaModel.buscarAlertas(componentType, id)
+
+    retorno.dados = resultado
+    retorno.mensagem = resultado.length ? "" : "Nenhum alerta encontrado."
+
+    return res.status(200).json(retorno)
+  } catch (e) {
+    console.error(e)
+    retorno.mensagem = "Algo deu errado. Tente novamente mais tarde."
+    return res.status(500).json(retorno)
+  }
+}
+
+async function contagemAlrtasMensais(req, res) {
+  const { component, month } = req.params
+
+  const retorno = { 
+    mensagem: "", 
+    dados: {}
+  }
+
+  try {
+    const resultado = await empresaModel.contagemAlrtasMensais(component, month)
+
+    retorno.dados = resultado
+    retorno.mensagem = resultado.length ? "" : "Query vazia."
+
+    return res.status(200).json(retorno)
+  } catch (e) {
+    console.error(e)
+    retorno.mensagem = "Algo deu errado. Tente novamente mais tarde."
+    return res.status(500).json(retorno)
+  }
+}
+
+async function contagemAlrtasByType(req, res) {
+  const { component, type } = req.params
+
+  const retorno = { 
+    mensagem: "", 
+    dados: {}
+  }
+
+  try {
+    const resultado = await empresaModel.contagemAlrtasByType(component, type)
+
+    retorno.dados = resultado
+    retorno.mensagem = resultado.length ? "" : "Query vazia."
+
+    return res.status(200).json(retorno)
+  } catch (e) {
+    console.error(e)
+    retorno.mensagem = "Algo deu errado. Tente novamente mais tarde."
+    return res.status(500).json(retorno)
+  }
+}
+
+async function contagemTodayAlerts(req, res) {
+  const retorno = { 
+    mensagem: "", 
+    dados: {}
+  }
+
+  try {
+    const resultado = await empresaModel.contagemTodayAlerts()
+
+    retorno.dados = resultado
+    retorno.mensagem = resultado.length ? "" : "Query vazia."
+
+    return res.status(200).json(retorno)
+  } catch (e) {
+    console.error(e)
+    retorno.mensagem = "Algo deu errado. Tente novamente mais tarde."
+    return res.status(500).json(retorno)
+  }
+}
+
 module.exports = {
   buscarPorCnpj,
   buscarPorId,
   listar,
   cadastrarEmpresa,
+  buscarMetricasPeloInstanciaId,
+  buscarAlertas,
+  contagemAlrtasMensais,
+  contagemAlrtasByType,
+  contagemTodayAlerts
 }

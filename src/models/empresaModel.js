@@ -40,11 +40,103 @@ async function buscarNomePeloId (id) {
   return await database.executar(query, [id])
 }
 
+async function buscarMetricasPeloInstanciaId (id) {
+  const query = `
+    SELECT especificacao.nome, metrica.maximo, metrica.minimo, metrica.unidade_medida FROM voltix.metrica
+    JOIN voltix.instancia ON metrica.instancia_id = instancia.id
+    JOIN voltix.especificacao ON metrica.especificacao_id = especificacao.id
+    WHERE instancia.id = ?
+  `;
+
+  return await database.executar(query, [id])
+}
+
+async function buscarAlertas(componentType, companyId) {
+  const query = `
+    SELECT alerta.enviado_em, componente.tipo, alerta.descricao
+    FROM voltix.alerta
+    JOIN voltix.metrica
+    ON alerta.metrica_id = metrica.id
+    JOIN voltix.especificacao
+    ON metrica.especificacao_id = especificacao.id
+    JOIN voltix.componente
+    ON especificacao.componente_id = componente.id
+    JOIN voltix.instancia
+    ON metrica.instancia_id = instancia.id
+    WHERE componente.tipo = ? AND instancia.empresa_id = ?
+    ORDER BY alerta.enviado_em DESC
+  `;
+
+  return await database.executar(query, [componentType, companyId])
+}
+
+async function contagemAlrtasMensais(component, month) {
+  const query = `
+  SELECT COUNT(*) AS quantidade
+  FROM voltix.alerta
+  JOIN voltix.metrica
+  ON alerta.metrica_id = metrica.id
+  JOIN voltix.especificacao
+  ON metrica.especificacao_id = especificacao.id
+  JOIN voltix.componente
+  ON especificacao.componente_id = componente.id
+  WHERE alerta.enviado_em 
+  BETWEEN ? AND ?
+  AND componente.tipo = ?
+  `;
+
+  const date = new Date(); 
+
+  const date1 = `${date.getFullYear()}-${month}-31`;
+  const date2 = `${date.getFullYear()}-${month}-01`;
+
+  return await database.executar(query, [date1, date2, component])
+}
+
+async function contagemAlrtasByType(component, type) {
+  const query = `
+  SELECT COUNT(*) AS quantidade
+  FROM voltix.alerta
+  JOIN voltix.metrica
+  ON alerta.metrica_id = metrica.id
+  JOIN voltix.especificacao
+  ON metrica.especificacao_id = especificacao.id
+  JOIN voltix.componente
+  ON especificacao.componente_id = componente.id
+  WHERE componente.tipo = ? AND alerta.tipo = ?
+  `;
+
+  return await database.executar(query, [component, type])
+}
+
+async function contagemTodayAlerts() {
+  const query = `
+  SELECT COUNT(*) AS quantidade
+  FROM voltix.alerta
+  JOIN voltix.metrica
+  ON alerta.metrica_id = metrica.id
+  JOIN voltix.especificacao
+  ON metrica.especificacao_id = especificacao.id
+  JOIN voltix.componente
+  ON especificacao.componente_id = componente.id
+  WHERE alerta.enviado_em = CURRENT_DATE()
+  `;
+
+  return await database.executar(query)
+}
+
 module.exports = {
   buscarPorCnpj, 
   buscarPorId, 
   cadastrar, 
   listar, 
   cadastrarEmpresa,
-  buscarNomePeloId
+  buscarNomePeloId,
+  buscarMetricasPeloInstanciaId,
+  buscarAlertas,
+  contagemAlrtasMensais,
+  contagemAlrtasByType,
+  contagemTodayAlerts
 };
+
+

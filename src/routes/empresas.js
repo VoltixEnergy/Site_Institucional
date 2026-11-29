@@ -12,4 +12,23 @@ router.post("/desativarCodigo", function (req, res) {
   empresaController.desativarCodigo(req, res);
 })
 
+router.post("/buscarMetricasPeloInstanciaId", function(req, res) {
+  empresaController.buscarMetricasPeloInstanciaId(req, res);
+})
+
+router.post("/buscarAlertas", function(req, res) {
+  empresaController.buscarAlertas(req, res);
+})
+
+router.post("/contagemAlrtasMensais", function(req, res) {
+  empresaController.contagemAlrtasMensais(req, res);
+})
+
+router.post("/contagemAlrtasByType", function(req, res) {
+  empresaController.contagemAlrtasByType(req, res);
+})
+
+router.post("/contagemTodayAlerts", function(req, res) {
+  empresaController.contagemTodayAlerts(req, res);
+})
 module.exports = router;
