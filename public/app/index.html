@@ -1,56 +1,58 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-br">
 
 <head>
-  <link rel="shortcut icon" href="../assets/icon/Logo.ico" type="image/x-icon">
-  <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Voltix | Gestor Dashboard</title>
+    <link rel="shortcut icon" href="../assets/icon/Logo.ico" type="image/x-icon" />
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Voltix | Dashboard</title>
 
-  <link rel="stylesheet" href="../../css/dashboard-layout.css">
-  <link rel="stylesheet" href="./styles.css">
-  <script src="../../js/sessao.js"></script>
-  <script src="../../js/alerta.js"></script>
-  <script src="./script.js"></script>
+    <link rel="stylesheet" href="../css/dashboard-layout.css" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="../js/sessao.js" defer></script>
+    <script src="../js/alerta.js" defer></script>
 
-  <link rel="preconnect" href="https://fonts.gstatic.com">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
-    rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+        rel="stylesheet" />
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Scripts do Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Data Labels Plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
 
-  <link rel="stylesheet" type="text/css"
-    href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+    <link rel="stylesheet" type="text/css"
+        href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" />
 </head>
 
-<body onload="redirectByRole(); carregarInformacoesUsuario();">
-  <header class="mobile-header">
-    <div class="user-data">
-      <div class="icon avatarUsuario" id="avatarUsuario"></div>
+<body onload="carregarInformacoesUsuario(); redirectByRole()">
+    <header class="mobile-header">
+        <div class="user-data">
+            <div class="icon avatarUsuario" id="avatarUsuario"></div>
 
-      <div class="info">
-        <span class="name nomeUsuario" id="nomeUsuario"></span>
-        <span class="email emailUsuario" id="emailUsuario"></span>
-      </div>
+            <div class="info">
+                <span class="name nomeUsuario" id="nomeUsuario"></span>
+                <span class="email emailUsuario" id="emailUsuario"></span>
+            </div>
 
-      <i class="ph ph-sign-out exit-button" onclick="limparSessao()"></i>
-    </div>
-  </header>
+            <i class="ph ph-sign-out exit-button" onclick="limparSessao()"></i>
+        </div>
+    </header>
 
-  <nav class="mobile-navbar">
-    <a href="./" class="item active">
-      <i class="ph ph-chart-line"></i>
-    </a>
+    <nav class="mobile-navbar">
+        <a href="./" class="item active">
+            <i class="ph ph-chart-line"></i>
+        </a>
 
-    <a href="./users" class="item">
-      <i class="ph ph-users-three"></i>
-    </a>
+        <a href="./users" class="item">
+            <i class="ph ph-users-three"></i>
+        </a>
 
-    <a href="./servers" class="item">
-      <i class="ph ph-hard-drives"></i>
-    </a>
+        <a href="./servers" class="item">
+            <i class="ph ph-hard-drives"></i>
+        </a>
 
     <a href="./codes" class="item">
       <i class="ph ph-numpad"></i>
@@ -89,202 +91,123 @@
       </a>
     </nav>
 
-    <div class="user-data">
-      <div class="icon avatarUsuario" id="avatarUsuario"></div>
+    <aside class="navbar">
+        <div class="logo">
+            <img src="../assets/icon/Logo.png"><span>Voltix</span>
+        </div>
 
-      <div class="info">
-        <span class="name nomeUsuario" id="nomeUsuario"></span>
-        <span class="email emailUsuario" id="emailUsuario"></span>
-      </div>
+        <nav class="navbar-items">
+            <a href="./" class="item active" id="navDashboard">
+                <i class="ph ph-chart-line"></i>
+                Dashboard
+            </a>
 
-      <i class="ph ph-sign-out exit-button" onclick="limparSessao()"></i>
+            <a href="./users" class="item" id="navUser">
+                <i class="ph ph-users-three"></i>
+                Funcionários
+            </a>
+
+            <a href="./servers" class="item" id="navServer">
+                <i class="ph ph-hard-drives"></i>
+                Servidores
+            </a>
+
+            <a href="./codes" class="item" id="navCode">
+                <i class="ph ph-numpad"></i>
+                Códigos
+            </a>
+        </nav>
+
+        <div class="user-data">
+            <div class="icon avatarUsuario" id="avatarUsuario"></div>
+            <div class="info">
+                <span class="name nomeUsuario" id="nomeUsuario"></span>
+                <span class="email emailUsuario" id="emailUsuario"></span>
+            </div>
+
+            <i class="ph ph-sign-out exit-button" onclick="limparSessao()"></i>
+        </div>
+    </aside>
+
+    <div class="dash-content">
+        <div class="kpis-title">
+            <div class="header-top">
+                <span class="main-title">Dashboard de Alertas</span>
+                <button class="btn-pdf" onclick="buscarPdfVoltix()">
+                    <i class="ph ph-file-pdf"></i>
+                    <span>Gerar PDF</span>
+                </button>
+            </div>
+            <hr class="title-divider" />
+        </div>
+
+        <div class="kpi-content">
+            <div class="kpi-integrado">
+                <button class="btn-info" data-info="totalDistribuicaoComponentes" title="Informações">
+                    <i class="ph ph-info"></i>
+                </button>
+                <div class="kpi">
+                    <span class="kpi-title">Total de Alertas</span>
+                    <span class="kpi-value" id="alertasAcionaveis"></span>
+                    <span class="kpi-meta" id="meta"></span>
+                </div>
+                <div class="kpi-grafico">
+                    <span class="kpi-grafico-title">Distribuição dos Alertas nos componentes</span>
+                    <div class="grfico-kpi">
+                        <canvas id="graficoPizza"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grafic">
+                <button class="btn-info" data-info="comparacaoUltimoMes" title="Informações">
+                    <i class="ph ph-info"></i>
+                </button>
+                <span class="grafic-title">Comparação da quantidade de alertas com o último mês</span>
+                <div class="canvas-wrapper">
+                    <canvas id="stackedLineChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="graficos">
+            <div class="grafic-integrado">
+                <div class="grafic-item">
+                    <button class="btn-info" data-info="distribuicaoNosMeses" title="Informações">
+                        <i class="ph ph-info"></i>
+                    </button>
+                    <span class="grafic-title">Distribuição dos alertas nos meses</span>
+                    <div class="canvas-wrapper">
+                        <canvas id="stackedBarChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="grafic-item">
+                    <button class="btn-info" data-info="distribuicaoPorCategoria" title="Informações">
+                        <i class="ph ph-info"></i>
+                    </button>
+                    <span class="grafic-title" id="tituloRosca">Distribuição dos alertas por categoria (clique em uma
+                        barra)</span>
+                    <div class="canvas-wrapper">
+                        <canvas id="graficoRosca"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-  </aside>
 
-  <main class="content">
-    <div class="conteiner">
-
-      <div class="page-heading">
-        <h1>Concentração de Alertas por Subsistemas</h1>
-      </div>
-
-      <div class="container-kpi">
-        <div class="kpi quantitativa">
-          <div>
-            <h2>Total (Novembro)</h2>
-            <i class="ph ph-bell-ringing" style="font-size: 32px;"></i>
-          </div>
-          <span id="kpiTotal">10</span>
+    <!-- Modal de Informações -->
+    <div id="modal-info" class="modal-info-overlay">
+        <div class="modal-info-box">
+            <div class="modal-info-header">
+                <h3 id="modal-info-titulo">Sobre este gráfico</h3>
+                <button id="fechar-modal-info" class="modal-info-fechar">&times;</button>
+            </div>
+            <p id="modal-info-texto" class="modal-info-texto"></p>
         </div>
-        <div class="kpi quantitativa">
-          <div>
-            <h2>CPU</h2>
-            <i class="ph ph-cpu" style="font-size: 32px;"></i>
-          </div>
-          <span id="kpiCpu">40%</span>
-        </div>
-        <div class="kpi quantitativa">
-          <div>
-            <h2>RAM</h2>
-            <i class="ph ph-memory" style="font-size: 32px;"></i>
-          </div>
-          <span id="kpiRam">10%</span>
-        </div>
-        <div class="kpi quantitativa">
-          <div>
-            <h2>Disco</h2>
-            <i class="ph ph-hard-drive" style="font-size: 32px;"></i>
-          </div>
-          <span id="kpiDisco">40%</span>
-        </div>
-        <div class="kpi quantitativa">
-          <div>
-            <h2>Enviado/Recebido</h2>
-            <i class="ph ph-arrows-down-up" style="font-size: 32px;"></i>
-          </div>
-          <span id="kpiRede">10 / 0%</span>
-        </div>
-      </div>
-
-      <div class="graficos">
-        <section class="grafico">
-          <h2>Distribuição dos alertas nos meses</h2>
-          <div class="grafico-canvas">
-            <canvas id="stackedBarChart"></canvas>
-          </div>
-        </section>
-
-        <section class="grafico">
-          <h2>Comparação da quantidade de alertas com o último mês</h2>
-          <div class="grafico-canvas">
-            <canvas id="stackedLineChart"></canvas>
-          </div>
-        </section>
-
-        <section class="grafico">
-          <h2>Índice de Termômetro dos Últimos 30 dias</h2>
-          <div class="grafico-canvas">
-            <canvas id="graficoTermometro"></canvas>
-          </div>
-        </section>
-
-        <section class="grafico">
-          <h2>Índice de Eficiência dos Últimos 30 dias</h2>
-          <div class="grafico-canvas">
-            <canvas id="graficolinha2"></canvas>
-          </div>
-        </section>
-      </div>
-
     </div>
-  </main>
 
-  <script>
-    const cores = {
-      baixo: "#0891b2",
-      alto: "#fb923c",
-      critico: "#e11d48",
-      laranja: "#f97316",
-      azul: "#1d4ed8",
-      texto: "#020617",
-      grade: "#cbd5e1",
-    };
-
-    Chart.defaults.font.family = "'Exo 2', sans-serif";
-    Chart.defaults.color = cores.texto;
-    Chart.defaults.borderColor = cores.grade;
-
-    const dias = Array.from({ length: 31 }, (_, i) => String(i + 1));
-    const dias30 = Array.from({ length: 30 }, (_, i) => String(i + 1));
-
-    const opcoesBase = {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { position: "bottom" } },
-    };
-
-    new Chart(document.getElementById("stackedBarChart").getContext("2d"), {
-      type: "bar",
-      data: {
-        labels: ["Agosto", "Setembro", "Outubro", "Novembro"],
-        datasets: [
-          { label: "Abaixo do limite mínimo", data: [10, 13, 15, 1], backgroundColor: cores.baixo },
-          { label: "Próximo ao limite máximo", data: [3, 20, 70, 4], backgroundColor: cores.alto },
-          { label: "Acima do limite máximo", data: [19, 3, 15, 5], backgroundColor: cores.critico },
-        ],
-      },
-      options: {
-        ...opcoesBase,
-        scales: { x: { stacked: true }, y: { stacked: true } },
-      },
-    });
-
-    new Chart(document.getElementById("stackedLineChart").getContext("2d"), {
-      type: "line",
-      data: {
-        labels: dias,
-        datasets: [
-          {
-            label: "Novembro",
-            data: [3, 1, 6],
-            borderColor: cores.laranja,
-            backgroundColor: cores.laranja,
-            borderWidth: 3,
-            order: 1,
-          },
-          {
-            label: "Outubro",
-            data: [2, 5, 1, 4, 3, 6, 2, 1, 5, 3, 4, 2, 7, 1, 3, 5, 2, 4, 1, 6, 3, 2, 5, 4, 1, 3, 2, 5, 4, 3, 1],
-            borderColor: cores.azul,
-            backgroundColor: cores.azul,
-            borderWidth: 2,
-            order: 2,
-          },
-        ],
-      },
-      options: { ...opcoesBase, scales: { y: { beginAtZero: true } } },
-    });
-
-    const dadosTemperatura = [
-      73, 14, 89, 42, 5, 61, 98, 23, 50, 37, 81, 19, 64, 8, 92, 45,
-      27, 70, 3, 58, 84, 16, 91, 33, 76, 29, 62, 11, 87, 54,
-    ];
-
-    new Chart(document.getElementById("graficoTermometro").getContext("2d"), {
-      type: "line",
-      data: {
-        labels: dias30,
-        datasets: [{
-          label: "Termômetro",
-          data: dadosTemperatura,
-          borderColor: cores.laranja,
-          backgroundColor: cores.alto,
-          borderWidth: 3,
-        }],
-      },
-      options: { ...opcoesBase, scales: { y: { beginAtZero: true } } },
-    });
-
-    const dadosTemperatura2 = [
-      48, 92, 17, 66, 31, 85, 9, 54, 77, 22, 95, 38, 61, 4, 80, 26,
-      69, 13, 90, 44, 57, 2, 73, 35, 88, 19, 63, 81, 28, 52, 41,
-    ];
-
-    new Chart(document.getElementById("graficolinha2").getContext("2d"), {
-      type: "line",
-      data: {
-        labels: dias30,
-        datasets: [{
-          label: "Eficiência",
-          data: dadosTemperatura2,
-          borderColor: cores.azul,
-          backgroundColor: "#2563eb",
-          borderWidth: 3,
-        }],
-      },
-      options: { ...opcoesBase, scales: { y: { beginAtZero: true } } },
-    });
-  </script>
+    <script src="./script.js"></script>
 </body>
 
 </html>
