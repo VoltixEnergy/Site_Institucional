@@ -16,6 +16,8 @@ const loadData = async () => {
   loadKpis(data.kpis)
   loadCharts(data.chart)
   loadLogs(data.logs)
+
+  setTimeout(loadData, 60000)
 }
 
 const loadCharts = (data) => {
@@ -32,78 +34,103 @@ const loadCharts = (data) => {
     `<span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-sm" style="background:${legend.color}"></span>${legend.name}</span>`
   ).join("")
 
-  chartsInstances["logsPerTime"] = new Chart(document.querySelector('#logsPerTime'), {
-    type: 'bar',
-    data: {
-      labels: data.historic.labels,
-      datasets: LEGEND.map((legend, i) => ({
-        label: legend.name,
-        data: data.historic.data[i],
-        backgroundColor: legend.color,
-        borderWidth: 0,
-        categoryPercentage: 1,
-        barPercentage: 0.8,
-      })),
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      interaction: { mode: 'index', intersect: false },
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: '#262626',
-          titleColor: '#e5e5e5',
-          bodyColor: '#d4d4d4',
-          padding: 10,
+  if (!chartsInstances["logsPerTime"])
+    chartsInstances["logsPerTime"] = new Chart(document.querySelector('#logsPerTime'), {
+      type: 'bar',
+      data: {
+        labels: data.historic.labels,
+        datasets: LEGEND.map((legend, i) => ({
+          label: legend.name,
+          data: data.historic.data[i],
+          backgroundColor: legend.color,
+          borderWidth: 0,
+          categoryPercentage: 1,
+          barPercentage: 0.8,
+        })),
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#262626',
+            titleColor: '#e5e5e5',
+            bodyColor: '#d4d4d4',
+            padding: 10,
+          },
+        },
+        scales: {
+          x: {
+            stacked: true,
+            grid: { display: false },
+            ticks: { color: '#334155', maxRotation: 0, autoSkip: true, maxTicksLimit: 9 },
+          },
+          y: {
+            stacked: true,
+            beginAtZero: true,
+            grid: { color: '#cbd5e1' },
+            border: { display: false },
+            ticks: { color: '#334155' }
+          },
         },
       },
-      scales: {
-        x: {
-          stacked: true,
-          grid: { display: false },
-          ticks: { color: '#334155', maxRotation: 0, autoSkip: true, maxTicksLimit: 9 },
-        },
-        y: {
-          stacked: true,
-          beginAtZero: true,
-          grid: { color: '#cbd5e1' },
-          border: { display: false },
-          ticks: { color: '#334155' }
-        },
-      },
-    },
-  })
+    })
+  else {
+    chartsInstances["logsPerTime"].data.labels = data.historic.labels
+    chartsInstances["logsPerTime"].data.datasets = LEGEND.map((legend, i) => ({
+      label: legend.name,
+      data: data.historic.data[i],
+      backgroundColor: legend.color,
+      borderWidth: 0,
+      categoryPercentage: 1,
+      barPercentage: 0.8,
+    }))
+    chartsInstances["logsPerTime"].update()
+  }
 
-  chartsInstances["serversWithErrors"] = new Chart(document.querySelector('#serversWithErrors'), {
-    type: "doughnut",
-    data: {
-      labels: data.server.labels,
-      datasets: [{
-        data: data.server.data,
-        borderWidth: 0
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      animation: {
-        duration: 1200
-      },
-      plugins: {
-        legend: {
-          position: 'bottom',
-          labels: {
-            color: '#1e293b',
-            font: {
-              family: "'Exo 2', sans-serif",
-              weight: 'normal'
-            },
+  if (!data.server.labels) {
+    document.querySelector('#serversWithErrors').innerHTML = "<div class='w-full h-hull flex items-center justify-center'>Não há servidores com erros</div>"
+  } else {
+    if (!chartsInstances["serversWithErrors"]) {
+      chartsInstances["serversWithErrors"] = new Chart(document.querySelector('#serversWithErrors'), {
+        type: "doughnut",
+        data: {
+          labels: data.server.labels,
+          datasets: [{
+            data: data.server.data,
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: {
+            duration: 1200
+          },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: '#1e293b',
+                font: {
+                  family: "'Exo 2', sans-serif",
+                  weight: 'normal'
+                },
+              }
+            }
           }
         }
-      }
+      })
+    } 
+    else {
+      chartsInstances["serversWithErrors"].data.labels = data.server.labels
+      chartsInstances["serversWithErrors"].data.datasets[0].data = data.server.data
+      chartsInstances["serversWithErrors"].update()
     }
-  })
+  }
 }
 
 const loadKpis = (data) => {
