@@ -13,7 +13,7 @@ const loadData = async () => {
   const data = await getData()
   localStorage.setItem("data", JSON.stringify(data))
 
-  loadKpis(data.kpis)
+  loadKpis(data.kpis, data.lastModification)
   loadCharts(data.chart)
   loadLogs(data.logs)
 
@@ -135,7 +135,7 @@ const loadCharts = (data) => {
   }
 }
 
-const loadKpis = (data) => {
+const loadKpis = (data, lastModification) => {
   const STATUS_COLORS = {
   "Operação Normal": { border: "border-green-600", text: "text-green-600" },
   "Capacidade Levemente Reduzida": { border: "border-lime-500", text: "text-lime-500" },
@@ -192,6 +192,8 @@ const loadKpis = (data) => {
     statusCardElement.classList.replace("border-slate-900", color.border)
     statusCardElement.classList.add(color.text)
   }
+
+  document.querySelector("#lastModification").innerText = lastModification
 } 
 
 const loadLogs = (data) => {
