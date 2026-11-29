@@ -1,4 +1,4 @@
-const BUCKET_URL = process.env.S3_BUCKET_GOLD_URL || "https://voltix-s3-bucket-sptech-gold.s3.amazonaws.com";
+const BUCKET_URL = process.env.S3_BUCKET_GOLD_URL || "https://voltix-s3-bucket-gold.s3.amazonaws.com";
 
 async function buscarHistorico(req, res) {
 
