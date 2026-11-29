@@ -134,15 +134,62 @@ const loadCharts = (data) => {
 }
 
 const loadKpis = (data) => {
-  console.log(data.status)
-  document.querySelector("#status").innerText = data.status.message
-  document.querySelector("#errorRate").innerText = data.errorRate + "%"
-  document.querySelector("#logsTotal").innerText = data.logsVolume.total
-  document.querySelector("#logsInfo").innerText = data.logsVolume.infos
-  document.querySelector("#logsWarn").innerText = data.logsVolume.warnings
-  document.querySelector("#logsError").innerText = data.logsVolume.errors
-  document.querySelector("#errorCounting").innerText = data.errorCounting
-  document.querySelector("#statusQtd").innerText = data.status.activeContainersCount + " / " + data.status.containersCount
+  const STATUS_COLORS = {
+  "Operação Normal": { border: "border-green-600", text: "text-green-600" },
+  "Capacidade Levemente Reduzida": { border: "border-lime-500", text: "text-lime-500" },
+  "Capacidade Reduzida": { border: "border-yellow-500", text: "text-yellow-500" },
+  "Capacidade Moderadamente Reduzida": { border: "border-orange-500", text: "text-orange-500" },
+  "Capacidade Criticamente Reduzida": { border: "border-rose-600", text: "text-rose-600" },
+  }
+
+  const statusCardElement = document.querySelector("#statusCard")
+  const statusElement = document.querySelector("#status")
+  const errorRateCardElement = document.querySelector("#errorRateCard")
+  const errorRateElement = document.querySelector("#errorRate")
+  const logsTotalElement = document.querySelector("#logsTotal")
+  const logsInfoElement = document.querySelector("#logsInfo")
+  const logsWarnElement = document.querySelector("#logsWarn")
+  const logsErrorElement = document.querySelector("#logsError")
+  const errorCountingCardElement = document.querySelector("#errorCountingCard")
+  const errorCountingElement = document.querySelector("#errorCounting")
+  const statusQtdElement = document.querySelector("#statusQtd")
+
+  statusElement.innerText = data.status.message
+  errorRateElement.innerText = data.errorRate + "%"
+  logsTotalElement.innerText = data.logsVolume.total
+  logsInfoElement.innerText = data.logsVolume.infos
+  logsWarnElement.innerText = data.logsVolume.warnings
+  logsErrorElement.innerText = data.logsVolume.errors
+  errorCountingElement.innerText = data.errorCounting
+  statusQtdElement.innerText = data.status.activeContainersCount + " / " + data.status.containersCount
+
+  if (data.errorRate > 5) {
+    errorRateCardElement.classList.replace("border-slate-900", "border-rose-600")
+    errorRateCardElement.classList.add("text-rose-600")
+  } else if (data.errorRate > 1) {
+    errorRateCardElement.classList.replace("border-slate-900", "border-orange-500")
+    errorRateCardElement.classList.add("text-orange-500")
+  } else if (data.errorRate == 0) {
+    errorRateCardElement.classList.replace("border-slate-900", "border-green-600")
+    errorRateCardElement.classList.add("text-green-600")
+  }
+
+  if (data.errorCounting >= 3) {
+    errorCountingCardElement.classList.replace("border-slate-900", "border-rose-600")
+    errorCountingCardElement.classList.add("text-rose-600")
+  } else if (data.errorCounting >= 1) {
+    errorCountingCardElement.classList.replace("border-slate-900", "border-orange-500")
+    errorCountingCardElement.classList.add("text-orange-500")
+  } else if (data.errorRate == 0) {
+    errorCountingCardElement.classList.replace("border-slate-900", "border-green-600")
+    errorCountingCardElement.classList.add("text-green-600")
+  }
+
+  const color = STATUS_COLORS[data.status.message]
+  if (color) {
+    statusCardElement.classList.replace("border-slate-900", color.border)
+    statusCardElement.classList.add(color.text)
+  }
 } 
 
 const loadLogs = (data) => {
