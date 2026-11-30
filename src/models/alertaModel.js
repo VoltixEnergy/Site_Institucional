@@ -6,8 +6,8 @@ function buscarAlertasPorEmpresa(empresaId) {
     const instrucaoSql = `
         SELECT
             a.id,
-            a.prioridade,
-            c.tipo,
+            a.tipo,
+            c.tipo as componente_tipo,
             a.descricao,
             a.enviado_em,
             a.metrica_id,
@@ -36,8 +36,8 @@ function listar(idAlerta, empresaId) {
     const instrucaoSql = `
          SELECT
             a.id,
-            c.tipo,
-            a.prioridade,
+            c.tipo as componente_tipo,
+            a.tipo,
             a.descricao,
             a.enviado_em,
             a.metrica_id,
