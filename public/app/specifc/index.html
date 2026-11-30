@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="shortcut icon" href="../../assets/icon/Logo.ico" type="image/x-icon">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voltix | Dashboard</title>
+
+    <!-- ICONS -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- CHART JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- SCRIPT PRINCIPAL -->
+    <script src="./script.js"></script>
+
+    <!-- STYLE PRINC -->
+    <link rel="stylesheet" href="./style.css">
+
+    <style>
+        
+    </style>
+</head>
+<body onload="iniciar();">
+    <aside class="navbar">
+        <div class="logo">
+            <img src="../../assets/icon/Logo.png"><span>Voltix</span>
+        </div>
+
+        <nav class="navbar-items">
+        <a href="./" class="item active">
+            <i class="ph ph-chart-line"></i>
+            Dashboard
+        </a>
+
+        <a href="./users" class="item">
+            <i class="ph ph-users-three"></i>
+            Funcionários
+        </a>
+
+        <a href="./servers" class="item">
+            <i class="ph ph-hard-drives"></i>
+            Servidores
+        </a>
+
+        <a href="./codes" class="item">
+            <i class="ph ph-numpad"></i>
+            Códigos
+        </a>
+        </nav>
+
+        <div class="user-data">
+        <div class="icon" id="avatarUsuario"></div>
+
+        <div class="info">
+            <span class="name" id="nomeUsuario"></span>
+            <span class="email" id="emailUsuario"></span>
+        </div>
+
+        <i class="ph ph-sign-out exit-button" onclick="window.location.href='../../index.html'"></i>
+        </div>
+
+    </aside>
+    <div class="specific-dash-content">
+        <div  class="header">
+            <label>
+                <div class="go-back">
+                    <a href="../index.html"><i class="ph ph-caret-circle-left"></i></a>
+                </div>
+            </label>
+            <div class="server-name">
+                <b><span id="serverName">—</span></b>
+            </div>
+            <div class="day-qtd-alerts">
+                <b><span id="day">—</span>
+                <span>alertas hoje: <span id="qtdAlerts">—</span></span></b>
+            </div>
+        </div>
+        <div class="component-selection" id="componentSelection">
+        </div>
+        <div class="middle">
+            <div class="line-grafic">
+                <canvas id="lineGrafic">
+                </canvas>
+            </div>
+            <div class="component-kpis">
+                <div>
+                    <b><span id="kpiStatusName">status da CPU</span></b>
+                    <b><span id="kpiStatusValue">—</span></b>
+                </div>
+                <div>
+                    <b><span id="kpiCriticalName">Alertas criticos de CPU hoje <i class="ph ph-warning-diamond"></i></span></b>
+                    <b><span id="kpiCriticalValue">—</span></b>
+                </div>
+                <div>
+                    <b><span id="kpiHighestName">CPU maior registro</span></b>
+                    <b><span id="kpiHighestValue">—</span></b>
+                </div>
+            </div>
+            
+            <div class="component-kpis">
+                <div>
+                    <b><span id="kpiCurrentName">CPU atual</span></b>
+                    <b><span id="kpiCurrentValue">—</span></b>
+                </div>
+                <div>
+                    <b><span id="kpiLastAlertName">Tempo desde o último alerta</span></b>
+                    <b><span id="kpiLastAlertValue">—</span></b>
+                </div>
+                <div>
+                    <b><span id="kpiLowestName">CPU menor registro</span></b>
+                    <b><span id="kpiLowestValue">—</span></b>
+                </div>
+            </div>
+        </div>
+        <div class="footer">
+            <div class="bar-grafic">
+                <canvas id="barGrafic"></canvas>
+            </div>
+            <div class="doughnut-grafic">
+                <canvas id="doughnutGrafic"></canvas>
+            </div>
+            <div class="alerts-conteiner">
+                <div class="alert">
+                    <div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

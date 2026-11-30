@@ -1,4 +1,4 @@
-var ambiente_processo = 'producao';
+const ambiente_processo = 'producao';
 // const ambiente_processo = 'desenvolvimento';
 
 const caminho_env = ambiente_processo === 'producao' ? '.env' : '.env.dev';
@@ -23,6 +23,10 @@ const codigoRouter = require("./src/routes/codigo");
 const servidorRouter = require("./src/routes/server");
 const previsaoRouter = require("./src/routes/previsao");
 
+const alertaRouter = require("./src/routes/alerta");
+const nocDashboardRouter = require("./src/routes/nocDashboard");
+const managerRouter = require("./src/routes/manager");
+const devRouter = require("./src/routes/devRouter");
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -37,7 +41,12 @@ app.use("/empresas", empresasRouter);
 app.use("/code", codigoRouter);
 app.use("/server", servidorRouter);
 app.use("/previsao", previsaoRouter)
+app.use("/alerta", alertaRouter);
+app.use("/nocDashboard", nocDashboardRouter);
+app.use("/dev", devRouter);
 
+
+app.use("/manager", managerRouter);
 app.listen(PORTA_APP, function () {
   console.log(`
     ##   ##  ######   #####             ####       ##     ######     ##              ##  ##    ####    ######  
