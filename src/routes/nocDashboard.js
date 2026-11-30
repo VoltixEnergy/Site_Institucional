@@ -26,5 +26,8 @@ router.get("/dadosAtuais", jwtMiddleware.verify, function (req, res) {
     nocDashboardController.buscarDadosAtuais(req, res);
 });
 
+router.get("/dados/especificos", jwtMiddleware.verify, function (req, res) {
+  nocDashboardController.buscarDadosEspecificos(req, res);
+})
 
 module.exports = router;
