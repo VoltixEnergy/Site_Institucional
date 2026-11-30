@@ -4,22 +4,56 @@ let graficoRede;
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    const configComum = {
-        responsive: true,
-        maintainAspectRatio: false,
+    
+const configComum = {
+    responsive: true,
+    maintainAspectRatio: false,
 
-        plugins: {
-            legend: {
-                position: 'top'
-            }
-        },
+    plugins: {
+        legend: {
+            position: 'top'
+        }
+    },
 
-        scales: {
-            y: {
-                beginAtZero: true
+    scales: {
+        y: {
+            beginAtZero: true,
+            min: 0,
+            max: 100,
+            ticks: {
+                callback: function (valor) {
+                    return valor + '%';
+                }
             }
         }
-    };
+    }
+};
+
+
+const configComumRede = {
+    responsive: true,
+    maintainAspectRatio: false,
+
+    plugins: {
+        legend: {
+            position: 'top'
+        }
+    },
+
+    scales: {
+        y: {
+            beginAtZero: true,
+            min: 0,
+            ticks: {
+                callback: function (valor) {
+                    return valor + 'KB/s';
+                }
+            }
+        }
+    }
+};
+
+
 
 
     const ctxHardware = document
@@ -75,7 +109,6 @@ document.addEventListener("DOMContentLoaded", function () {
         data: {
 
             labels: [
-                'Pacotes',
                 'Recebida',
                 'Enviada'
             ],
@@ -98,7 +131,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         },
 
-        options: configComum
+        options: configComumRede
 
     });
 
@@ -138,7 +171,6 @@ function atualizarGraficos(servidor){
 
     graficoRede.data.datasets[0].data = [
 
-        servidor.penultima.pacotes_perdidos,
         servidor.penultima.rede_recebida,
         servidor.penultima.rede_enviada
 
@@ -147,7 +179,6 @@ function atualizarGraficos(servidor){
 
     graficoRede.data.datasets[1].data = [
 
-        servidor.atual.pacotes_perdidos,
         servidor.atual.rede_recebida,
         servidor.atual.rede_enviada
 
