@@ -1,4 +1,4 @@
-const URL_API = "http://localhost:3333";
+const URL_API = "http://localhost:8080";
 
 const ID_EMPRESA = new URLSearchParams(window.location.search).get("empresaId") || sessionStorage.getItem("ID_EMPRESA");
 const URL_DASHBOARD = `${URL_API}/nocDashboard/dadosAtuais`;
@@ -754,4 +754,4 @@ async function carregarDashboard() {
 
 
 carregarDashboard();
-setInterval(carregarDashboard, 2000);
+// setInterval(carregarDashboard, 2000);
