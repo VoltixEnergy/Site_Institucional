@@ -107,12 +107,13 @@ function buscarAlertasPorEmpresa(empresaId) {
     const instrucaoSql = `
         SELECT
             a.id,
-            a.prioridade,
-            c.tipo,
+            a.tipo,
+            c.tipo as componente_tipo,
             a.descricao,
             a.criado_em,
             a.enviado_em,
             a.metrica_id,
+            m.instancia_id,
             i.nome AS servidor
         FROM alerta a
 

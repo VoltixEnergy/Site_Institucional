@@ -395,7 +395,7 @@ function criarComponente(servidor) {
 
                 <div class="ordem">
                     <span>RAM</span>
-                    <span class="${classeRam}">${ram}%</span>
+                    <span class="${classeRam}">${ram}Gb</span>
                 </div>
 
                 <div class="ordem">
@@ -569,7 +569,7 @@ async function alerts() {
         alertas = listaAlertas.map(function (alerta) {
             return {
                 ...alerta,
-                title: alerta.title || alerta.tipo || "Alerta",
+                title: alerta.componente_tipo,
                 description: alerta.description || alerta.descricao || "",
                 server_name: alerta.servidor || alerta.server_name || ""
             };
@@ -625,24 +625,21 @@ function listarAlertas() {
 function criarComponenteAlerta(alerta) {
     var nomeServidor = obterNomeServidorAlerta(alerta);
 
-    var tipo = alerta.tipo || "Alerta";
+    var componente = alerta.componente_tipo || "Alerta";
 
     var descricao = alerta.descricao || alerta.description || "";
 
-    var prioridade = Number(alerta.prioridade);
+    var tipo = Number(alerta.tipo);
 
     // Define a cor conforme a prioridade recebida do banco
     var classeAlerta = "";
 
-    if (prioridade === 1) {
+    if (tipo === -1) {
         classeAlerta = "alert-dados-azul";
 
-    } else if (prioridade === 2) {
+    } else if (tipo === 0) {
         classeAlerta = "alert-dados-amarelo";
-
-    } else if (prioridade === 3) {
-        classeAlerta = "alert-dados";
-
+        
     } else {
         classeAlerta = "alert-dados";
     }
@@ -669,7 +666,7 @@ function criarComponenteAlerta(alerta) {
 
                 <span>${nomeServidor}</span>
 
-                <span>${tipo}</span>
+                <span>${componente}</span>
 
             </div>
 
