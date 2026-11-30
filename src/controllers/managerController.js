@@ -6,9 +6,9 @@ const NOMES_MESES = [
 ];
 
 const TIPOS = {
-    abaixoMinimo: "Abaixo do limite mínimo",
-    proximoMaximo: "Próximo ao limite máximo",
-    acimaMaximo: "Acima do limite máximo"
+    abaixoMinimo: -1,
+    proximoMaximo: 0,
+    acimaMaximo: 1
 };
 
 function obterDadosDashboard(req, res) {
@@ -21,8 +21,8 @@ function obterDadosDashboard(req, res) {
     }
 
     const posicao = Number(req.query.posicao);
-    const tipo = TIPOS[req.query.tipo]; 
-    const filtroValido = Number.isInteger(posicao) && posicao >= 0 && posicao <= 3 && tipo;
+    const tipo = TIPOS[req.query.tipo];
+    const filtroValido = Number.isInteger(posicao) && posicao >= 0 && posicao <= 3 && tipo !== undefined;
 
     Promise.all([
         alertasModel.buscarTotalAlertas(idEmpresa),
@@ -63,7 +63,6 @@ function obterDadosDashboard(req, res) {
             resDistribuicaoMeses.forEach(item => {
                 const idx = item.posicao;
                 if (idx < 0 || idx > 3) return;
-            // alterar para a saida do bd
                 if (item.tipo === -1) abaixoMinimo[idx] = Number(item.total);
                 if (item.tipo === 0) proximoMaximo[idx] = Number(item.total);
                 if (item.tipo === 1) acimaMaximo[idx] = Number(item.total);
