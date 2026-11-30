@@ -88,6 +88,8 @@ async function buscarMetricasPeloInstanciaId (instanciaId, empresaId) {
 }
 
 async function buscarAlertas(component, instanciaId, empresaId) {
+  const filtroComponente = component ? "AND especificacao.nome = ?" : "";
+
   const query = `
     SELECT alerta.enviado_em, alerta.tipo, alerta.descricao, especificacao.nome AS metrica
     FROM voltix.alerta
@@ -97,12 +99,16 @@ async function buscarAlertas(component, instanciaId, empresaId) {
     ON metrica.especificacao_id = especificacao.id
     JOIN voltix.instancia
     ON metrica.instancia_id = instancia.id
-    WHERE especificacao.nome = ? AND instancia.id = ? AND instancia.empresa_id = ?
+    WHERE instancia.id = ? AND instancia.empresa_id = ?
+    ${filtroComponente}
     ORDER BY alerta.enviado_em DESC
     LIMIT 20
   `;
 
-  return await database.executar(query, [nomeDaMetrica(component), instanciaId, empresaId])
+  const params = [instanciaId, empresaId];
+  if (component) params.push(nomeDaMetrica(component));
+
+  return await database.executar(query, params)
 }
 
 // Quantidade de alertas de um componente em um mês (year/month: 1 a 12) de uma instância

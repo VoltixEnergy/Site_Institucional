@@ -235,7 +235,7 @@ async function buscarAlertas(req, res) {
     retorno.mensagem = "ID inválido."
     return res.status(400).json(retorno)
   }
-  if (!empresaModel.nomeDaMetrica(componentType)) {
+  if (componentType && !empresaModel.nomeDaMetrica(componentType)) {
     retorno.mensagem = "Componente inválido."
     return res.status(400).json(retorno)
   }
