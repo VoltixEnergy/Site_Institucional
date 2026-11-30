@@ -16,6 +16,7 @@ const BUCKET_GOLD = "voltix-s3-bucket-gold"; // <- confira se é este o nome do 
 const ARQUIVO_NOC = `noc/${idEmpresa}.json`;
 const ATUALIZAR_A_CADA_MS = 60 * 1000; // recarrega o JSON do Gold de tempos em tempos
 const MINUTOS_SEM_DADOS = 15;          // última leitura mais velha que isso = servidor sem dados recentes
+const ULTIMOS_REGISTROS = 10; 
 
 // Cada botão da tela: nome da métrica (= especificacao.nome no banco e chave no JSON do Gold)
 const COMPONENTES = {
@@ -267,18 +268,20 @@ function lineGrafic() {
 
     const { metrica } = dados;
     const unitOfMeasurement = metrica.unit;
-    const title = `DADOS DE ${nome} (${unitOfMeasurement}) NAS ÚLTIMAS ${noc.window_hours} HORAS`;
+    const title = `DADOS DE ${nome} (${unitOfMeasurement}) NOS ÚLTIMOS ${ULTIMOS_REGISTROS} REGISTROS`;
 
-    const labels = noc.labels.map((iso) =>
+    // Só os últimos N pontos do JSON (cada ponto = bucket_minutes minutos)
+    const labels = noc.labels.slice(-ULTIMOS_REGISTROS).map((iso) =>
         new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
     );
+    const valores = metrica.chart.slice(-ULTIMOS_REGISTROS);
     const max = labels.map(() => metrica.max);
     const min = labels.map(() => metrica.min);
 
     // Mesmo componente já desenhado: só troca os dados (sem piscar a cada atualização)
     if (graficos.line && graficos.lineComponent === atualComponent) {
         graficos.line.data.labels = labels;
-        graficos.line.data.datasets[0].data = metrica.chart;
+        graficos.line.data.datasets[0].data = valores;
         graficos.line.data.datasets[1].data = max;
         graficos.line.data.datasets[2].data = min;
         graficos.line.update("none");
@@ -288,7 +291,7 @@ function lineGrafic() {
     destruirGrafico("line");
     limparCanvas(canvas);
 
-    const valorMaximoVisivel = Math.max(metrica.max ?? 0, ...metrica.chart.filter((v) => v !== null));
+    const valorMaximoVisivel = Math.max(metrica.max ?? 0, ...valores.filter((v) => v !== null));
     const eixoY = unitOfMeasurement === "%"
         ? { min: 0, max: 100 }
         : { min: 0, suggestedMax: Math.ceil(valorMaximoVisivel * 1.1) || 1 };
@@ -301,13 +304,13 @@ function lineGrafic() {
             datasets: [
                 {
                     label: `${nome} atual`,
-                    data: metrica.chart,
+                    data: valores,
                     borderColor: "#ea580c",
                     backgroundColor: "#fb923c",
                     borderWidth: 3,
                     order: 1, // Prioridade maior (aparece na frente)
                     spanGaps: false, // intervalo sem leitura aparece como buraco, não como 0
-                    pointRadius: 2,
+                    pointRadius: 0,
                     tension: 0.2,
                 },
                 {

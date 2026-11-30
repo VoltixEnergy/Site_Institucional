@@ -102,7 +102,6 @@ async function buscarAlertas(component, instanciaId, empresaId) {
     WHERE instancia.id = ? AND instancia.empresa_id = ?
     ${filtroComponente}
     ORDER BY alerta.enviado_em DESC
-    LIMIT 20
   `;
 
   const params = [instanciaId, empresaId];
