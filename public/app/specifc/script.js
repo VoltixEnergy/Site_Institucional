@@ -69,7 +69,7 @@ async function iniciar() {
 
         // Mantém o componente atual se ele existir nesse servidor; senão, o primeiro botão disponível
         selectButton(disponiveis.includes(atualComponent) ? atualComponent : disponiveis[0]);
-
+        alertas();
         setInterval(atualizarDados, ATUALIZAR_A_CADA_MS);
     } catch (erro) {
         console.error("Erro ao iniciar a dashboard:", erro);
@@ -98,6 +98,7 @@ async function atualizarDados() {
         kpis();
     }
     header();
+    alertas();
 }
 
 // ============================================================================
@@ -559,8 +560,47 @@ async function buscarMetricasPeloInstanciaId(id) {
     return await postar("buscarMetricasPeloInstanciaId", { id: id });
 }
 
-async function buscarAlertas(componentType, id) {
-    return await postar("buscarAlertas", { componentType: componentType, id: id });
+const TIPOS_ALERTA = {
+    "-1": { texto: "Abaixo do mínimo", classe: "alert-low" },
+    "0":  { texto: "Perto do máximo",  classe: "alert-warning" },
+    "1":  { texto: "Acima do máximo",  classe: "alert-critical" },
+};
+
+function escaparHtml(texto) {
+    return String(texto ?? "").replace(/[&<>"']/g, (c) =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function nomeDoComponentePelaMetrica(metrica) {
+    const achado = Object.values(COMPONENTES).find((comp) => comp.metrica === metrica);
+    return achado ? achado.texto : metrica;
+}
+
+async function alertas() {
+    const container = document.getElementById("alertsContainer");
+    const lista = await buscarAlertas(null, instancia.id); // null = todos os componentes
+
+    if (!lista || lista.length === 0) {
+        container.innerHTML = `<p class="no-alerts">Nenhum alerta registrado para este servidor.</p>`;
+        return;
+    }
+
+    container.innerHTML = lista.map((a) => {
+        const tipo = TIPOS_ALERTA[String(parseInt(a.tipo))] || { texto: "Alerta", classe: "alert-warning" };
+        const data = new Date(a.enviado_em).toLocaleString("pt-BR", {
+            day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
+        });
+
+        return `
+            <div class="alert ${tipo.classe}">
+                <div class="alert-top">
+                    <b class="alert-type">${tipo.texto}</b>
+                    <span class="alert-component">${escaparHtml(nomeDoComponentePelaMetrica(a.metrica))}</span>
+                </div>
+                <span class="alert-description">${escaparHtml(a.descricao)}</span>
+                <span class="alert-date">${data}</span>
+            </div>`;
+    }).join("");
 }
 
 async function contagemAlrtasMensais(component, year, month) {
