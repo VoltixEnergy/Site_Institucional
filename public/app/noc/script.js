@@ -373,16 +373,16 @@ function criarComponente(servidor) {
     var ClassePerdido = classificarMetrica(perdido, servidor, ["perdido"]);
 
     return `
-        <div class="box">
+        <div class="box" onclick="redirecionar('${servidor.id}')">
 
             <div class="status-box">
                 <span class="${classeStatus}"></span>
                 <span>${statusTexto}</span>
 
-                <a href="../caminho/pagina/especifica?id=${servidor.id}"
+                <p
                 class="${classeNome}">
                     ${nome}
-                </a>
+                </p>
 
             </div>
 
@@ -755,3 +755,7 @@ async function carregarDashboard() {
 
 carregarDashboard();
 // setInterval(carregarDashboard, 2000);
+
+function redirecionar(id) {
+  window.location = `../specifc/index.html?intancia=${id}`
+}

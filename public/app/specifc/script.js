@@ -12,7 +12,7 @@
 const idEmpresa = sessionStorage.getItem("ID_EMPRESA");
 
 // ---- Configuração do Gold (S3) --------------------------------------------
-const BUCKET_GOLD = "voltix-s3-bucket-sptech-gold"; // <- confira se é este o nome do seu bucket Gold
+const BUCKET_GOLD = "voltix-s3-bucket-gold"; // <- confira se é este o nome do seu bucket Gold
 const ARQUIVO_NOC = `noc/${idEmpresa}.json`;
 const ATUALIZAR_A_CADA_MS = 60 * 1000; // recarrega o JSON do Gold de tempos em tempos
 const MINUTOS_SEM_DADOS = 15;          // última leitura mais velha que isso = servidor sem dados recentes
@@ -79,7 +79,11 @@ async function iniciar() {
 }
 
 async function descobrirInstancia() {
-    const idDaUrl = new URLSearchParams(window.location.search).get("instancia");
+    // const idDaUrl = new URLSearchParams(window.location.search).get("instancia");
+
+    let idDaUrl = window.location.href
+    idDaUrl = idDaUrl.split("?intancia=")[1]
+    console.log(idDaUrl)
 
     if (idDaUrl) {
         const encontrada = await buscarInstancia(idDaUrl);
