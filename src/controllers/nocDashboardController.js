@@ -1,5 +1,6 @@
 const nocDashboardModel = require("../models/nocDashboardModel");
-
+const BUCKET_URL = process.env.S3_BUCKET_GOLD_URL || "https://voltix-s3-bucket-gold.s3.us-east-1.amazonaws.com";
+    "";
 
 function AddComponentes(req, res) {
 
@@ -109,9 +110,45 @@ async function buscarAlertasPorEmpresa(req, res) {
 
 
 
+
+
+async function buscarDadosAtuais(req, res) {
+    const { companyId } = req.token;
+
+    try {
+        const url = `${BUCKET_URL}/gold/${companyId}.json`;
+
+        console.log("Buscando arquivo:", url);
+
+        const resposta = await fetch(url);
+
+        if (!resposta.ok) {
+            return res.status(resposta.status).json({
+                mensagem: "Não foi possível encontrar os dados da empresa no S3.",
+                erro: `HTTP ${resposta.status}`
+            });
+        }
+
+        const dados = await resposta.json();
+
+        return res.status(200).json(dados);
+
+    } catch (erro) {
+        console.error("Erro ao buscar dados atuais:", erro);
+
+        return res.status(500).json({
+            mensagem: "Erro ao carregar dados atuais dos servidores.",
+            erro: erro.message
+        });
+    }
+}
+
+
+
 module.exports = {
     pesquisar,
     buscarserverPorEmpresa,
     buscarAlertasPorEmpresa,
-    AddComponentes
+    AddComponentes,
+    buscarDadosAtuais
 };
