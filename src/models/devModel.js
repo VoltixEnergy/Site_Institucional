@@ -24,7 +24,7 @@ async function buscarServidoresBucket(empresaId) {
 
         console.log("1 - ARQUIVO ENCONTRADO");
 
-        const dados = arquivo.json()
+        const dados = await  arquivo.json()
 
         console.log("2 - JSON CONVERTIDO");
         console.log("Dados:", dados);
