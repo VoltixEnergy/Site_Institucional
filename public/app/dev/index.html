@@ -24,7 +24,6 @@
 
     <!-- scripts do Chart.js - 2022-1 -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="./script.js"></script>
 
     <link rel="stylesheet" type="text/css"
         href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" />
@@ -32,7 +31,7 @@
         href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/bold/style.css" />
 </head>
 
-<body onload="carregarInformacoesUsuario(); getCodes(); loadCompanyName(); fillRolesAtNewCode()">
+<body onload="carregarInformacoesUsuario(); loadCompanyName(); fillRolesAtNewCode()">
     <header class="mobile-header">
         <div class="user-data">
             <div class="icon avatarUsuario" id="avatarUsuario"></div>
@@ -525,43 +524,21 @@
         const ultimaAtualizacao = document.getElementById("ultimaAtualizacao");
 
         const data = new Date(servidor.ultima_leitura);
-        const agora = new Date();
-
-
-        const diferencaMinutos =
-            (agora - data) / 1000 / 60;
-
-
 
         ultimaAtualizacao.innerHTML =
             "Última atualização: " +
             data.toLocaleString("pt-BR");
 
-
-
         status.classList.remove("online");
         status.classList.remove("offline");
 
-
-
-        if (diferencaMinutos <= 60) {
-
-
+        if (servidor.status) {
             status.innerHTML = "Online";
-
             status.classList.add("online");
-
-
         } else {
-
-
             status.innerHTML = "Offline";
-
             status.classList.add("offline");
-
-
         }
-
     }
 
     function atualizarDashboard(servidor) {
