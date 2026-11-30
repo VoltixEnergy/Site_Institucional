@@ -310,7 +310,7 @@ function lineGrafic() {
                     borderWidth: 3,
                     order: 1, // Prioridade maior (aparece na frente)
                     spanGaps: false, // intervalo sem leitura aparece como buraco, não como 0
-                    pointRadius: 2,
+                    pointRadius: 0,
                     tension: 0.2,
                 },
                 {
