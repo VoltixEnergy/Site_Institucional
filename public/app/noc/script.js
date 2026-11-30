@@ -395,7 +395,7 @@ function criarComponente(servidor) {
 
                 <div class="ordem">
                     <span>RAM</span>
-                    <span class="${classeRam}">${ram}Gb</span>
+                    <span class="${classeRam}">${ram}%</span>
                 </div>
 
                 <div class="ordem">
@@ -405,12 +405,12 @@ function criarComponente(servidor) {
 
                 <div class="ordem">
                     <span>Enviado</span>
-                    <span class="${ClasseEnviado}">${enviado} MB</span>
+                    <span class="${ClasseEnviado}">${enviado} Kbps</span>
                 </div>
 
                 <div class="ordem">
                     <span>Recebido</span>
-                    <span class="${ClasseRecebido}">${recebido} MB</span>
+                    <span class="${ClasseRecebido}">${recebido} Kbps</span>
                 </div>
 
                 <div class="ordem">
@@ -754,7 +754,7 @@ async function carregarDashboard() {
 
 
 carregarDashboard();
-// setInterval(carregarDashboard, 2000);
+setInterval(carregarDashboard, 2000);
 
 function redirecionar(id) {
   window.location = `../specifc/index.html?intancia=${id}`
