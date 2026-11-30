@@ -1,8 +1,7 @@
 const URL_API = "http://localhost:3333";
 
-const S3_URL = "https://voltix-s3-bucket-gold.s3.us-east-1.amazonaws.com";
-const ID_EMPRESA = sessionStorage.getItem("ID_EMPRESA");
-const URL_DASHBOARD = `${S3_URL}/gold/${ID_EMPRESA}.json`;
+const ID_EMPRESA = new URLSearchParams(window.location.search).get("empresaId") || sessionStorage.getItem("ID_EMPRESA");
+const URL_DASHBOARD = `${URL_API}/nocDashboard/dadosAtuais`;
 
 const URL_SERVIDORES =`${URL_API}/nocDashboard/buscarserverPorEmpresa/${encodeURIComponent(ID_EMPRESA)}`;
 const URL_ALERTAS_API = `${URL_API}/nocDashboard/buscarAlertasPorEmpresa`;
@@ -58,6 +57,7 @@ var filtroAlertaAtual = "todos";
 async function buscarDados(url) {
     const resposta = await fetch(url, {
         method: "GET",
+        credentials: "include",
         cache: "no-store"
     });
 
@@ -75,18 +75,18 @@ function normalizarMac(mac) {
 
 
 async function buscarServidoresCadastrados() {
-    const token = sessionStorage.getItem("TOKEN");
 
     const resposta = await fetch(URL_SERVIDORES, {
         method: "GET",
-        headers: {
-            "Authorization": `Bearer ${token}`
-        },
+        credentials: "include",
         cache: "no-store"
     });
 
     if (!resposta.ok) {
-        throw new Error("Erro ao buscar servidores cadastrados.");
+        const erro = await resposta.text();
+        console.error("Erro ao buscar servidores:", resposta.status, erro);
+
+        throw new Error(`Erro ao buscar servidores: HTTP ${resposta.status}`);
     }
 
     const dados = await resposta.json();
@@ -97,15 +97,12 @@ async function buscarServidoresCadastrados() {
 
 
 async function buscarLimitesServidor(id) {
-    const token = sessionStorage.getItem("TOKEN");
 
     const resposta = await fetch(
         `${URL_API}/server/dados-instancia/${id}`,
         {
             method: "GET",
-            headers: {
-                "Authorization": `Bearer ${token}`
-            },
+            credentials: "include",
             cache: "no-store"
         }
     );
@@ -213,15 +210,22 @@ function atualizarKPIs(kpis) {
         return normalizarMac(servidor.mac_address) === normalizarMac(kpis.server_efficiency);
     });
 
+
+    const servidorMaiorTemperatura = servidores.find(function (servidor) {
+        return normalizarMac(servidor.mac_address) === normalizarMac(kpis.server_termometro);
+    });
+    
+
     document.getElementById("kpiMenorEficiencia").textContent =
         servidorMenorEficiencia
             ? servidorMenorEficiencia.name
             : kpis.server_efficiency ?? "-";
 
+
     document.getElementById("kpiMaiorTemperatura").textContent =
-        server_termometro
-            ? server_termometro.name
-            : kpis.server_termometro ?? "-";
+        servidorMaiorTemperatura
+        ? servidorMaiorTemperatura.name
+        : kpis.server_termometro ?? "-";
 }
 
 
@@ -540,10 +544,8 @@ async function alerts() {
         const token = sessionStorage.getItem("TOKEN");
 
         const resposta = await fetch(URL_ALERTAS_API, {
-            method: "GET",
-            headers: {
-                "Authorization": `Bearer ${token}`
-            },
+           method: "GET",
+            credentials: "include",
             cache: "no-store"
         });
 
@@ -569,7 +571,7 @@ async function alerts() {
                 ...alerta,
                 title: alerta.title || alerta.tipo || "Alerta",
                 description: alerta.description || alerta.descricao || "",
-                server_name: alerta.server_name || ""
+                server_name: alerta.servidor || alerta.server_name || ""
             };
         });
 
