@@ -6,8 +6,8 @@ function buscarAlertasPorEmpresa(empresaId) {
     const instrucaoSql = `
         SELECT
             a.id,
-            a.prioridade,
             a.tipo,
+            c.tipo as componente_tipo,
             a.descricao,
             a.enviado_em,
             a.metrica_id,
@@ -15,6 +15,8 @@ function buscarAlertasPorEmpresa(empresaId) {
         FROM alerta a
         JOIN metrica m ON a.metrica_id = m.id
         JOIN instancia i ON m.instancia_id = i.id
+        JOIN especificacao e ON e.id = m.especificacao_id    
+        JOIN componente c ON c.id = e.componente_id
         WHERE i.empresa_id = ?
           AND i.deletado_em IS NULL
           AND m.deletado_em IS NULL
@@ -34,8 +36,8 @@ function listar(idAlerta, empresaId) {
     const instrucaoSql = `
          SELECT
             a.id,
+            c.tipo as componente_tipo,
             a.tipo,
-            a.prioridade,
             a.descricao,
             a.enviado_em,
             a.metrica_id,
@@ -43,6 +45,8 @@ function listar(idAlerta, empresaId) {
         FROM alerta a
         JOIN metrica m ON a.metrica_id = m.id
         JOIN instancia i ON m.instancia_id = i.id
+        JOIN especificacao e ON e.id = m.especificacao_id    
+        JOIN componente c ON c.id = e.componente_id
         WHERE a.id = ?
           AND i.empresa_id = ?
           AND i.deletado_em IS NULL

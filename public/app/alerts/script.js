@@ -77,12 +77,12 @@ function adicionarFiltro() {
 
     } else if (filtro === "ram" || filtro === "cpu" || filtro === "disco" || filtro === "rede" || filtro === "perdas" || filtro === "er"){
          alertasFiltrados = alerta.filter(function (item) {
-        return String(item.tipo).toLowerCase() === filtro;
+        return String(item.componente_tipo).toLowerCase() === filtro;
         });
 
     } else {
         alertasFiltrados = alerta.filter(function (item) {
-            return String(item.prioridade) === filtro;
+            return String(item.tipo) === filtro;
         });
     }
 
@@ -124,9 +124,9 @@ function listaDeAlertasFiltrados(alertas) {
 
         var classe;
 
-        if (item.prioridade == 3) {
+        if (item.tipo == 1) {
             classe = "alerta-vermelho";
-        } else if (item.prioridade == 1) {
+        } else if (item.tipo == -1) {
             classe = "alerta-azul";
         } else {
             classe = "alerta-amarelo";

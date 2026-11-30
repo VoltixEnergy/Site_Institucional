@@ -92,13 +92,17 @@
   opacity: 0.75;
 }
 
-/* ---------- três cards lado a lado: gráfico | servidores | alertas ---------- */
+/* ---------- gráfico à esquerda | servidores em cima e alertas embaixo, à direita ---------- */
 .painel {
   display: grid;
-  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1.3fr);
-  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
   gap: 1rem;
   margin-top: 1rem;
+}
+
+.painel-grafico {
+  grid-row: span 2;
 }
 
 /* telas estreitas: os cards empilham e a página volta a rolar normalmente */
@@ -106,6 +110,9 @@
   .painel {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
+  }
+  .painel-grafico {
+    grid-row: auto;
   }
   .previsao-grafico {
     min-height: 320px;

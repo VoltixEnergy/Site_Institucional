@@ -12,7 +12,7 @@
 const idEmpresa = sessionStorage.getItem("ID_EMPRESA");
 
 // ---- Configuração do Gold (S3) --------------------------------------------
-const BUCKET_GOLD = "voltix-s3-bucket-sptech-gold"; // <- confira se é este o nome do seu bucket Gold
+const BUCKET_GOLD = "voltix-s3-bucket-gold"; // <- confira se é este o nome do seu bucket Gold
 const ARQUIVO_NOC = `noc/${idEmpresa}.json`;
 const ATUALIZAR_A_CADA_MS = 60 * 1000; // recarrega o JSON do Gold de tempos em tempos
 const MINUTOS_SEM_DADOS = 15;          // última leitura mais velha que isso = servidor sem dados recentes
@@ -79,7 +79,11 @@ async function iniciar() {
 }
 
 async function descobrirInstancia() {
-    const idDaUrl = new URLSearchParams(window.location.search).get("instancia");
+    // const idDaUrl = new URLSearchParams(window.location.search).get("instancia");
+
+    let idDaUrl = window.location.href
+    idDaUrl = idDaUrl.split("?intancia=")[1]
+    console.log(idDaUrl)
 
     if (idDaUrl) {
         return await buscarInstancia(idDaUrl);
@@ -132,7 +136,7 @@ async function buttons() {
         componentSelection.innerHTML += `
 
             <button id="${comp.botao}" onclick="selectButton('${chave}')">
-                <b${estilo}>${comp.texto}</b>
+                <b>${comp.texto}</b>
                 <i class="ph ${comp.icone}"></i>
             </button>
 
@@ -647,10 +651,9 @@ async function carregarNoc() {
 
 async function buscarArquivoS3(bucketName, nomeArquivo) {
     try {
-        const resposta = await fetch(
-            `https://${bucketName}.s3.us-east-1.amazonaws.com/${nomeArquivo}`,
-            { cache: "no-store" }
-        );
+        const resposta = await fetch("/nocDashboard/dados/especificos", {
+          credentials: "include"
+        });
 
         if (!resposta.ok) {
             throw new Error("Erro ao buscar arquivo na S3");
@@ -664,4 +667,8 @@ async function buscarArquivoS3(bucketName, nomeArquivo) {
         console.error(erro);
         return null;
     }
+}
+
+async function buscarAlertas(componentType, id) {
+    return await postar("buscarAlertas", { componentType: componentType, id: id });
 }

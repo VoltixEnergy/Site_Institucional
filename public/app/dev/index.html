@@ -371,82 +371,67 @@
 
 </html>
 <script>
+
+
     let dadosApi = null;
 
     async function buscarDadosBucket() {
-
         try {
-
             const empresaId = sessionStorage.getItem("ID_EMPRESA");
 
+            if (!empresaId || empresaId === "null") {
+                console.error("ID da empresa não encontrado no sessionStorage.");
+                return;
+            }
 
             const resposta = await fetch(
                 `/dev/BuscarServidor`
             );
 
-
             const dados = await resposta.json();
 
+            console.log("Resposta do backend:", dados);
 
-            console.log("Dados bucket:", dados);
+            if (!resposta.ok) {
+                throw new Error(dados.erro || dados.mensagem || "Erro na API");
+            }
 
+            if (!Array.isArray(dados)) {
+                throw new Error("A API não retornou uma lista de servidores.");
+            }
 
             window.serversData = dados;
 
-
             const select = document.getElementById("servidor");
-
 
             select.innerHTML =
                 '<option value="">Selecione um servidor</option>';
 
-
-
             dados.forEach(s => {
-
                 const option = document.createElement("option");
 
                 option.value = s.servidor;
-
                 option.textContent = s.servidor;
 
                 select.appendChild(option);
-
             });
 
-
-
-            select.addEventListener("change", function () {
-
-
+            select.onchange = function () {
                 const servidor = window.serversData.find(
-
                     s => s.servidor == this.value
-
-                );
-
-
-                console.log(
-                    "Servidor escolhido:",
-                    servidor
                 );
 
                 if (servidor) {
-
                     atualizarDashboard(servidor);
-
                 }
-            });
+            };
 
         } catch (erro) {
-
-            console.error(
-                "Erro bucket:",
-                erro
-            );
-
+            console.error("Erro ao buscar servidores:", erro);
         }
     }
+
+
 
     async function carregarDadosController() {
         try {
@@ -499,8 +484,7 @@
         const campo = document.getElementById(idVariacao);
 
 
-        campo.innerHTML = variacao + unidade;
-
+        campo.innerHTML = (variacao > 0 ? "+" : "") + variacao + unidade;
 
         campo.classList.remove("metrica-positiva");
         campo.classList.remove("metrica-negativa");
@@ -524,43 +508,21 @@
         const ultimaAtualizacao = document.getElementById("ultimaAtualizacao");
 
         const data = new Date(servidor.ultima_leitura);
-        const agora = new Date();
-
-
-        const diferencaMinutos =
-            (agora - data) / 1000 / 60;
-
-
 
         ultimaAtualizacao.innerHTML =
             "Última atualização: " +
             data.toLocaleString("pt-BR");
 
-
-
         status.classList.remove("online");
         status.classList.remove("offline");
 
-
-
-        if (diferencaMinutos <= 60) {
-
-
+        if (servidor.status) {
             status.innerHTML = "Online";
-
             status.classList.add("online");
-
-
         } else {
-
-
             status.innerHTML = "Offline";
-
             status.classList.add("offline");
-
-
         }
-
     }
 
     function atualizarDashboard(servidor) {
