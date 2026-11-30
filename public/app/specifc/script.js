@@ -82,8 +82,7 @@ async function descobrirInstancia() {
     const idDaUrl = new URLSearchParams(window.location.search).get("instancia");
 
     if (idDaUrl) {
-        const encontrada = await buscarInstancia(idDaUrl);
-        return encontrada;
+        return await buscarInstancia(idDaUrl);
     }
 
     const todas = await buscarInstancias();
@@ -630,9 +629,20 @@ async function contagemTodayAlerts() {
     return dados && dados.length > 0 ? Number(dados[0].quantidade) : null;
 }
 
+function extrairNoc(json) {
+    if (!json) return null;
+    const candidatos = [json, json.noc, json.dados, json.dados?.noc, json.data, json.data?.noc];
+    return candidatos.find((c) => c && c.servers && c.labels) || null;
+}
+
 async function carregarNoc() {
     const arquivo = await buscarArquivoS3(BUCKET_GOLD, ARQUIVO_NOC);
-    return arquivo ? arquivo.noc : null;
+    const dados = extrairNoc(arquivo);
+
+    if (arquivo && !dados) {
+        console.warn("[NOC] A resposta não tem o formato esperado (precisa de 'servers' e 'labels'). Veio com:", Object.keys(arquivo));
+    }
+    return dados;
 }
 
 async function buscarArquivoS3(bucketName, nomeArquivo) {

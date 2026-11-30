@@ -330,28 +330,70 @@
         }
         
         .specific-dash-content .footer .alerts-conteiner {
-            border: 2px solid transparent;
-            background-color: #FFF;
-            border-radius: 10px;
-            height: 90%;
-            width: 31%;
-            margin-left: 1%;
-            margin-top: 2%;
+    border: 2px solid transparent;
+    background-color: #FFF;
+    border-radius: 10px;
+    height: 90%;
+    width: 31%;
+    margin-left: 1%;
+    margin-top: 2%;
+    padding: 0.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    overflow-y: auto;
+}
 
-            display: flex;
-            flex-wrap: wrap;
-            align-content: space-around;
-            justify-content: space-around;
-        }
 
-        .specific-dash-content .footer .alerts-conteiner .alert {
-            border: 3px solid #cecdcd;
-            border-radius: 10px;
-            background-color: transparent;
+.specific-dash-content .footer .alerts-conteiner .no-alerts {
+    margin: auto;
+    color: var(--slate-500);
+    font-size: 18px;
+    text-align: center;
+}
 
-            width: 90%;
-            height: 20%;
-        }
+
+.specific-dash-content .footer .alerts-conteiner .alert {
+    border: 3px solid #cecdcd;
+    border-left-width: 8px;
+    border-radius: 10px;
+    background-color: transparent;
+    width: 100%;
+    padding: 0.5rem 0.7rem;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 14px;
+}
+
+
+.specific-dash-content .footer .alerts-conteiner .alert .alert-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 16px;
+}
+
+
+.specific-dash-content .footer .alerts-conteiner .alert .alert-component {
+    background: var(--slate-200);
+    color: var(--slate-700);
+    border-radius: 6px;
+    padding: 0 0.5rem;
+    font-weight: 600;
+}
+
+
+.specific-dash-content .footer .alerts-conteiner .alert .alert-date { color: var(--slate-500); font-size: 12px; }
+
+
+.specific-dash-content .footer .alerts-conteiner .alert.alert-critical { border-color: #ff002b; }
+.specific-dash-content .footer .alerts-conteiner .alert.alert-critical .alert-type { color: #ff002b; }
+.specific-dash-content .footer .alerts-conteiner .alert.alert-warning { border-color: #ffc013; }
+.specific-dash-content .footer .alerts-conteiner .alert.alert-warning .alert-type { color: #b78500; }
+.specific-dash-content .footer .alerts-conteiner .alert.alert-low { border-color: #3b82f6; }
+.specific-dash-content .footer .alerts-conteiner .alert.alert-low .alert-type { color: #2563eb; }
 
         /* Cores do KPI de status (CRÍTICO / ATENÇÃO / BAIXO / NORMAL / SEM DADOS) */
         .specific-dash-content .middle .component-kpis .status-critical { color: #dc2626; }
