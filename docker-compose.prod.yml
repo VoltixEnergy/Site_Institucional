@@ -3,6 +3,8 @@ services:
     build: 
       context: .
       dockerfile: docker/Dockerfile.prod
+    env_file:
+      - .env
     container_name: web-application
     ports:
       - "8080:8080"

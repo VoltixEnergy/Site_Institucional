@@ -1,0 +1,29 @@
+# Controle de versão e editor
+.git
+.gitignore
+.vscode
+
+# Dependências (reinstaladas dentro da imagem com npm ci)
+node_modules
+
+# Variáveis de ambiente e segredos (passar em tempo de execução)
+.env
+.env.*
+
+# Docker (não precisam estar dentro da imagem)
+docker
+docker-compose.yml
+docker-compose.prod.yml
+Dockerfile
+.dockerignore
+
+# Banco e documentação
+init.sql
+DOCUMENTOS_DE_APOIO
+README.md
+LICENSE
+opencode.md
+
+# Logs
+*.log
+npm-debug.log*
