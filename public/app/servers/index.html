@@ -37,12 +37,17 @@
         <span class="email emailUsuario" id="emailUsuario"></span>
       </div>
 
-      <i class="ph ph-sign-out exit-button" onclick="window.location.href='../../index.html'"></i>
+      <i class="ph ph-sign-out exit-button" onclick="limparSessao()"></i>
     </div>
   </header>
+
   <nav class="mobile-navbar">
     <a href="../" class="item">
       <i class="ph ph-chart-line"></i>
+    </a>
+
+    <a href="../predict/" class="item">
+      <i class="ph ph-trend-up"></i>
     </a>
 
     <a href="../users" class="item">
@@ -56,38 +61,49 @@
     <a href="../codes" class="item">
       <i class="ph ph-numpad"></i>
     </a>
+
+    <a href="../alerts" class="item ">
+      <i class="ph ph-warning"></i>
+    </a>
+
   </nav>
 
   <aside class="navbar">
     <div class="logo">
-      <img src="../../assets/icon/Logo.png">
-      <span>Voltix</span>
+      <img src="../../assets/icon/Logo.png"><span>Voltix</span>
     </div>
 
-
     <nav class="navbar-items">
-      <a href="../" class="item">
+      <a href="../" class="item" id="navDashboard">
         <i class="ph ph-chart-line"></i>
         Dashboard
       </a>
-      <a href="../users" class="item">
+
+      <a href="../predict/" class="item" id="navPredict">
+        <i class="ph ph-trend-up"></i>
+        Previsão
+      </a>
+
+      <a href="../users" class="item" id="navUser">
         <i class="ph ph-users-three"></i>
         Funcionários
       </a>
-      <a href="./" class="item active">
+
+      <a href="../servers" class="item active" id="navServer">
         <i class="ph ph-hard-drives"></i>
         Servidores
       </a>
-      <a href="../codes" class="item">
+
+      <a href="../codes" class="item " id="navCode">
         <i class="ph ph-numpad"></i>
         Códigos
       </a>
-      <a href="../alerts/" class="item" id="navCode">
+
+      <a href="../alerts" class="item " id="navAlert">
         <i class="ph ph-warning"></i>
         Alertas
       </a>
     </nav>
-
 
     <div class="user-data">
       <div class="icon avatarUsuario" id="avatarUsuario"></div>
@@ -96,8 +112,7 @@
         <span class="email emailUsuario" id="emailUsuario"></span>
       </div>
 
-      <i class="ph ph-sign-out exit-button" onclick="window.location.href='../../index.html'">
-      </i>
+      <i class="ph ph-sign-out exit-button" onclick="limparSessao()"></i>
     </div>
   </aside>
 
@@ -249,7 +264,7 @@
               <input type="checkbox" class="card-checkbox" id="ipt_perda_pacotes" />
             </div>
             <div class="card-body">
-              
+
               <div class="input-group">
                 <label>Máx.</label>
                 <input type="text" placeholder="0 pacotes/s" id="ipt_perda_pacotes_max" />
@@ -267,7 +282,7 @@
                 <label>Mín.</label>
                 <input type="text" placeholder="0 Kb/s" id="ipt_rede_recebida_min" />
               </div>
-              
+
             </div>
           </div>
 
@@ -393,7 +408,7 @@
               <input type="checkbox" class="card-checkbox" id="ipt_perda_pacotes_edit" />
             </div>
             <div class="card-body">
-              
+
               <div class="input-group">
                 <label>Máx.</label>
                 <input type="text" placeholder="0 pacotes/s" id="ipt_perda_pacotes_max_edit" />
@@ -411,7 +426,7 @@
                 <label>Mín.</label>
                 <input type="text" placeholder="0 Kb/s" id="ipt_rede_recebida_min_edit" />
               </div>
-              
+
             </div>
           </div>
 
@@ -426,7 +441,7 @@
                 <label>Mín.</label>
                 <input type="text" placeholder="0 Kb/s" id="ipt_rede_enviada_min_edit" />
               </div>
-              
+
             </div>
           </div>
         </div>
@@ -434,11 +449,11 @@
         <div class="divisor"></div>
         <h2 id="title">Atualizar Estado da Instância</h2>
         <div class="update-options">
-       <div class="status">
-         <button class="update-option" id="UpdateDesativar" onclick="buttonDesativar()">Desativar</button>
-         <button class="update-option" id="UpdateAtivarr" onclick="buttonAtivar()">Ativar</button>
-         
-       </div>
+          <div class="status">
+            <button class="update-option" id="UpdateDesativar" onclick="buttonDesativar()">Desativar</button>
+            <button class="update-option" id="UpdateAtivarr" onclick="buttonAtivar()">Ativar</button>
+
+          </div>
           <div class="functionsButtons">
             <button id="deletarUsuario" onclick="deletarServidor()">
               Apagar Instância

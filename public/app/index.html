@@ -2,73 +2,86 @@
 <html lang="pt-br">
 
 <head>
-    <link rel="shortcut icon" href="../assets/icon/Logo.ico" type="image/x-icon" />
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Voltix | Dashboard</title>
+  <link rel="shortcut icon" href="../assets/icon/Logo.ico" type="image/x-icon" />
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voltix | Dashboard</title>
 
-    <link rel="stylesheet" href="../css/dashboard-layout.css" />
-    <link rel="stylesheet" href="./styles.css" />
-    <script src="../js/sessao.js" defer></script>
-    <script src="../js/alerta.js" defer></script>
+  <link rel="stylesheet" href="../css/dashboard-layout.css" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="../js/sessao.js" defer></script>
+  <script src="../js/alerta.js" defer></script>
 
-    <link rel="preconnect" href="https://fonts.gstatic.com" />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
-        rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+    rel="stylesheet" />
 
-    <!-- Scripts do Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Data Labels Plugin -->
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+  <!-- Scripts do Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Data Labels Plugin -->
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
 
-    <link rel="stylesheet" type="text/css"
-        href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+  <link rel="stylesheet" type="text/css"
+    href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" />
 </head>
 
 <body onload="carregarInformacoesUsuario(); redirectByRole()">
-    <header class="mobile-header">
-        <div class="user-data">
-            <div class="icon avatarUsuario" id="avatarUsuario"></div>
+  <header class="mobile-header">
+    <div class="user-data">
+      <div class="icon avatarUsuario" id="avatarUsuario"></div>
 
-            <div class="info">
-                <span class="name nomeUsuario" id="nomeUsuario"></span>
-                <span class="email emailUsuario" id="emailUsuario"></span>
-            </div>
+      <div class="info">
+        <span class="name nomeUsuario" id="nomeUsuario"></span>
+        <span class="email emailUsuario" id="emailUsuario"></span>
+      </div>
 
-            <i class="ph ph-sign-out exit-button" onclick="limparSessao()"></i>
-        </div>
-    </header>
+      <i class="ph ph-sign-out exit-button" onclick="limparSessao()"></i>
+    </div>
+  </header>
 
-    <nav class="mobile-navbar">
-        <a href="./" class="item active">
-            <i class="ph ph-chart-line"></i>
-        </a>
+  <nav class="mobile-navbar">
+    <a href="./" class="item active">
+      <i class="ph ph-chart-line"></i>
+    </a>
 
-        <a href="./users" class="item">
-            <i class="ph ph-users-three"></i>
-        </a>
+    <a href="./predict/" class="item">
+      <i class="ph ph-trend-up"></i>
+    </a>
 
-        <a href="./servers" class="item">
-            <i class="ph ph-hard-drives"></i>
-        </a>
+    <a href="./users" class="item">
+      <i class="ph ph-users-three"></i>
+    </a>
+
+    <a href="./servers" class="item">
+      <i class="ph ph-hard-drives"></i>
+    </a>
 
     <a href="./codes" class="item">
       <i class="ph ph-numpad"></i>
+    </a>
+
+    <a href="./alerts/" class="item">
+      <i class="ph ph-warning"></i>
     </a>
 
   </nav>
 
   <aside class="navbar">
     <div class="logo">
-      <img src="../../assets/icon/Logo.png"><span>Voltix</span>
+      <img src="../assets/icon/Logo.png"><span>Voltix</span>
     </div>
 
     <nav class="navbar-items">
       <a href="./" class="item active" id="navDashboard">
         <i class="ph ph-chart-line"></i>
         Dashboard
+      </a>
+
+      <a href="./predict/" class="item" id="navPredict">
+        <i class="ph ph-trend-up"></i>
+        Previsão
       </a>
 
       <a href="./users" class="item" id="navUser">
@@ -86,134 +99,102 @@
         Códigos
       </a>
 
-      <a href="./alerts/" class="item" id="navCode">
+      <a href="./alerts" class="item" id="navAlert">
         <i class="ph ph-warning"></i>
         Alertas
       </a>
     </nav>
 
-    <aside class="navbar">
-        <div class="logo">
-            <img src="../assets/icon/Logo.png"><span>Voltix</span>
-        </div>
+    <div class="user-data">
+      <div class="icon avatarUsuario" id="avatarUsuario"></div>
+      <div class="info">
+        <span class="name nomeUsuario" id="nomeUsuario"></span>
+        <span class="email emailUsuario" id="emailUsuario"></span>
+      </div>
 
-        <nav class="navbar-items">
-            <a href="./" class="item active" id="navDashboard">
-                <i class="ph ph-chart-line"></i>
-                Dashboard
-            </a>
+      <i class="ph ph-sign-out exit-button" onclick="limparSessao()"></i>
+    </div>
+  </aside>
 
-            <a href="./users" class="item" id="navUser">
-                <i class="ph ph-users-three"></i>
-                Funcionários
-            </a>
-
-            <a href="./servers" class="item" id="navServer">
-                <i class="ph ph-hard-drives"></i>
-                Servidores
-            </a>
-
-            <a href="./codes" class="item" id="navCode">
-                <i class="ph ph-numpad"></i>
-                Códigos
-            </a>
-
-            <a href="./alerts" class="item" id="navAlert">
-                <i class="ph ph-warning"></i>
-                Alertas
-            </a>
-        </nav>
-
-        <div class="user-data">
-            <div class="icon avatarUsuario" id="avatarUsuario"></div>
-            <div class="info">
-                <span class="name nomeUsuario" id="nomeUsuario"></span>
-                <span class="email emailUsuario" id="emailUsuario"></span>
-            </div>
-
-            <i class="ph ph-sign-out exit-button" onclick="limparSessao()"></i>
-        </div>
-    </aside>
-
-    <div class="dash-content">
-        <div class="kpis-title">
-            <div class="header-top">
-                <span class="main-title">Dashboard de Alertas do mês atual</span>
-                <button class="btn-pdf" onclick="buscarPdfVoltix()">
-                    <i class="ph ph-file-pdf"></i>
-                    <span>Gerar PDF</span>
-                </button>
-            </div>
-            <hr class="title-divider" />
-        </div>
-
-        <div class="kpi-content">
-            <div class="kpi-integrado">
-                <button class="btn-info" data-info="totalDistribuicaoComponentes" title="Informações">
-                    <i class="ph ph-info"></i>
-                </button>
-                <div class="kpi">
-                    <span class="kpi-title">Total de Alertas</span>
-                    <span class="kpi-value" id="alertasAcionaveis"></span>
-                    <span class="kpi-meta" id="meta"></span>
-                </div>
-                <div class="kpi-grafico">
-                    <span class="kpi-grafico-title">Distribuição dos Alertas nos componentes</span>
-                    <div class="grfico-kpi">
-                        <canvas id="graficoPizza"></canvas>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grafic">
-                <button class="btn-info" data-info="comparacaoUltimoMes" title="Informações">
-                    <i class="ph ph-info"></i>
-                </button>
-                <span class="grafic-title">Comparação da quantidade de alertas com o último mês</span>
-                <div class="canvas-wrapper">
-                    <canvas id="stackedLineChart"></canvas>
-                </div>
-            </div>
-        </div>
-
-        <div class="graficos">
-            <div class="grafic-integrado">
-                <div class="grafic-item">
-                    <button class="btn-info" data-info="distribuicaoNosMeses" title="Informações">
-                        <i class="ph ph-info"></i>
-                    </button>
-                    <span class="grafic-title">Distribuição dos alertas nos meses</span>
-                    <div class="canvas-wrapper">
-                        <canvas id="stackedBarChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="grafic-item">
-                    <button class="btn-info" data-info="distribuicaoPorCategoria" title="Informações">
-                        <i class="ph ph-info"></i>
-                    </button>
-                    <span class="grafic-title" id="tituloRosca">Distribuição dos alertas por categoria (clique em uma
-                        barra)</span>
-                    <div class="canvas-wrapper">
-                        <canvas id="graficoRosca"></canvas>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <div class="dash-content">
+    <div class="kpis-title">
+      <div class="header-top">
+        <span class="main-title">Dashboard de Alertas do mês atual</span>
+        <button class="btn-pdf" onclick="buscarPdfVoltix()">
+          <i class="ph ph-file-pdf"></i>
+          <span>Gerar PDF</span>
+        </button>
+      </div>
+      <hr class="title-divider" />
     </div>
 
-    <!-- Modal de Informações -->
-    <div id="modal-info" class="modal-info-overlay">
-        <div class="modal-info-box">
-            <div class="modal-info-header">
-                <h3 id="modal-info-titulo">Sobre este gráfico</h3>
-                <button id="fechar-modal-info" class="modal-info-fechar">&times;</button>
-            </div>
-            <p id="modal-info-texto" class="modal-info-texto"></p>
+    <div class="kpi-content">
+      <div class="kpi-integrado">
+        <button class="btn-info" data-info="totalDistribuicaoComponentes" title="Informações">
+          <i class="ph ph-info"></i>
+        </button>
+        <div class="kpi">
+          <span class="kpi-title">Total de Alertas</span>
+          <span class="kpi-value" id="alertasAcionaveis"></span>
+          <span class="kpi-meta" id="meta"></span>
         </div>
+        <div class="kpi-grafico">
+          <span class="kpi-grafico-title">Distribuição dos Alertas nos componentes</span>
+          <div class="grfico-kpi">
+            <canvas id="graficoPizza"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grafic">
+        <button class="btn-info" data-info="comparacaoUltimoMes" title="Informações">
+          <i class="ph ph-info"></i>
+        </button>
+        <span class="grafic-title">Comparação da quantidade de alertas com o último mês</span>
+        <div class="canvas-wrapper">
+          <canvas id="stackedLineChart"></canvas>
+        </div>
+      </div>
     </div>
 
-    <script src="./script.js"></script>
+    <div class="graficos">
+      <div class="grafic-integrado">
+        <div class="grafic-item">
+          <button class="btn-info" data-info="distribuicaoNosMeses" title="Informações">
+            <i class="ph ph-info"></i>
+          </button>
+          <span class="grafic-title">Distribuição dos alertas nos meses</span>
+          <div class="canvas-wrapper">
+            <canvas id="stackedBarChart"></canvas>
+          </div>
+        </div>
+
+        <div class="grafic-item">
+          <button class="btn-info" data-info="distribuicaoPorCategoria" title="Informações">
+            <i class="ph ph-info"></i>
+          </button>
+          <span class="grafic-title" id="tituloRosca">Distribuição dos alertas por categoria (clique em uma
+            barra)</span>
+          <div class="canvas-wrapper">
+            <canvas id="graficoRosca"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Informações -->
+  <div id="modal-info" class="modal-info-overlay">
+    <div class="modal-info-box">
+      <div class="modal-info-header">
+        <h3 id="modal-info-titulo">Sobre este gráfico</h3>
+        <button id="fechar-modal-info" class="modal-info-fechar">&times;</button>
+      </div>
+      <p id="modal-info-texto" class="modal-info-texto"></p>
+    </div>
+  </div>
+
+  <script src="./script.js"></script>
 </body>
 
 </html>
