@@ -200,10 +200,11 @@ function mostrarServidores() {
   const corpo = document.getElementById("corpoServidores");
   corpo.innerHTML = "";
 
-  // nomes dos servidores que têm algum alerta previsto
+  // servidores que têm algum alerta previsto
   const emAlerta = {};
   for (let i = 0; i < cenario().alertas.length; i++) {
-    emAlerta[cenario().alertas[i].servidor] = true;
+    const alerta = cenario().alertas[i];
+    emAlerta[alerta.servidor_id || alerta.servidor] = true;   // o JSON novo traz servidor_id (MAC) e servidor (nome)
   }
 
   const linhas = [{ id: "todos", nome: "Todos (média)" }].concat(servidores);
@@ -218,7 +219,7 @@ function mostrarServidores() {
     botao.className = "botao-servidor";
     botao.textContent = s.nome;
     botao.addEventListener("click", () => selecionarServidor(s.id));
-    if (s.id !== "todos" && emAlerta[s.nome]) {
+    if (s.id !== "todos" && (emAlerta[s.id] || emAlerta[s.nome])) {
       const marca = document.createElement("i");
       marca.className = "ph ph-warning marca-alerta";
       marca.title = "Alerta previsto";
