@@ -373,7 +373,7 @@ function criarComponente(servidor) {
     var ClassePerdido = classificarMetrica(perdido, servidor, ["perdido"]);
 
     return `
-        <div class="box" onclick="redirecionar('${servidor.id}')">
+        <div class="box cursor-pointer" onclick="redirecionar('${servidor.id}')">
 
             <div class="status-box">
                 <span class="${classeStatus}"></span>

@@ -605,7 +605,9 @@ body{
     visibility: visible;
 }
 
-
+.cursor-pointer {
+  cursor: pointer;
+}
 
 @media (max-width: 900px) {
     .alert {
