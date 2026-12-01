@@ -242,9 +242,9 @@ function kpis() {
     const semDadosRecentes = (Date.now() - Date.parse(servidor.last_update)) > MINUTOS_SEM_DADOS * 60000;
     const status = STATUS[semDadosRecentes ? "offline" : k.status] || STATUS.unknown;
 
-    definirKpi("kpiStatusName", "kpiStatusValue", `status da ${nome}`, status.texto, status.classe);
+    definirKpi("kpiStatusName", "kpiStatusValue", `Status da ${nome}`, status.texto, status.classe);
     definirKpi("kpiCriticalName", "kpiCriticalValue",
-        `Alertas críticos de ${nome} hoje <i class="ph ph-warning-diamond"></i>`,
+        `Alertas críticos de ${nome} hoje `,
         String(k.critical_alerts_today).padStart(2, "0"));
     definirKpi("kpiHighestName", "kpiHighestValue", `${nome} maior registro (${horas}h)`, formatarValor(k.highest, metrica.unit));
     definirKpi("kpiCurrentName", "kpiCurrentValue", `${nome} atual`, formatarValor(k.current, metrica.unit));
