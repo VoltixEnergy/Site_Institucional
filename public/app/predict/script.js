@@ -433,6 +433,10 @@ function criarNavbar () {
       <a href="../predict/" class="item active">
         <i class="ph ph-trend-up"></i>
       </a>
+      <a href="../alerts/" class="item active">
+        <i class="ph ph-warning"></i>
+      </a>
+
     `
 
     desktop = `
@@ -443,6 +447,10 @@ function criarNavbar () {
       <a href="../predict/" class="item active" id="navPredict">
         <i class="ph ph-trend-up"></i>
         Previsão
+      </a>
+      <a href="../alerts" class="item " id="navAlert">
+        <i class="ph ph-warning"></i>
+        Alertas
       </a>
     `
   }

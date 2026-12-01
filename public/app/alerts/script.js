@@ -27,7 +27,7 @@ async function tratarResposta(resposta) {
 var alerta = [];
 
 function listaDeAlertas() {
-
+    criarNavbar()
     fetch(`/alerta/buscarAlertasPorEmpresa`, {
         method: "GET",
         credentials: "include",
@@ -143,6 +143,99 @@ function listaDeAlertasFiltrados(alertas) {
     }
 }
 
+function criarNavbar () {
+  const cargo = sessionStorage.getItem("CARGO")
+  let mobile = ""
+  let desktop = ""
+  if (cargo == 1) {
+    mobile = `
+      <a href="../" class="item">
+      <i class="ph ph-chart-line"></i>
+    </a>
 
+    <a href="../predict/" class="item active">
+      <i class="ph ph-trend-up"></i>
+    </a>
 
+    <a href="../users" class="item ">
+      <i class="ph ph-users-three"></i>
+    </a>
 
+    <a href="../servers" class="item">
+      <i class="ph ph-hard-drives"></i>
+    </a>
+
+    <a href="../codes" class="item">
+      <i class="ph ph-numpad"></i>
+    </a>
+
+    <a href="../alerts" class="item ">
+      <i class="ph ph-warning"></i>
+    </a>
+    `
+    desktop = `
+      <a href="../" class="item" id="navDashboard">
+        <i class="ph ph-chart-line"></i>
+        Dashboard
+      </a>
+
+      <a href="../predict/" class="item" id="navPredict">
+        <i class="ph ph-trend-up"></i>
+        Previsão
+      </a>
+
+      <a href="../users" class="item" id="navUser">
+        <i class="ph ph-users-three"></i>
+        Funcionários
+      </a>
+
+      <a href="../servers" class="item " id="navServer">
+        <i class="ph ph-hard-drives"></i>
+        Servidores
+      </a>
+
+      <a href="../codes" class="item " id="navCode">
+        <i class="ph ph-numpad"></i>
+        Códigos
+      </a>
+
+      <a href="../alerts" class="item active" id="navAlert">
+        <i class="ph ph-warning"></i>
+        Alertas
+      </a>
+    `
+  }
+
+  if (cargo == 2) {
+    mobile = `
+      <a href="../" class="item ">
+        <i class="ph ph-hard-drives"></i>
+      </a>
+      <a href="../predict/" class="item ">
+        <i class="ph ph-trend-up"></i>
+      </a>
+      <a href="../alerts/" class="item active">
+        <i class="ph ph-warning"></i>
+      </a>
+
+    `
+
+    desktop = `
+      <a href="../" class="item" id="navDashboard">
+        <i class="ph ph-hard-drives"></i>
+        Servidores
+      </a>
+      <a href="../predict/" class="item" id="navPredict">
+        <i class="ph ph-trend-up"></i>
+        Previsão
+      </a>
+      <a href="../alerts" class="item active" id="navAlert">
+        <i class="ph ph-warning"></i>
+        Alertas
+      </a>
+    `
+  }
+  
+  document.querySelectorAll(".mobile-navbar")[0].innerHTML = mobile
+  document.querySelectorAll(".navbar-items")[0].innerHTML = desktop
+}
