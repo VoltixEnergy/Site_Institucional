@@ -1,4 +1,4 @@
-const URL_API = "http://18.206.52.180:8080";
+const URL_API = "http://localhost:8080";
 
 const ID_EMPRESA = new URLSearchParams(window.location.search).get("empresaId") || sessionStorage.getItem("ID_EMPRESA");
 const URL_DASHBOARD = `${URL_API}/nocDashboard/dadosAtuais`;
@@ -126,6 +126,22 @@ function relacionarNomesServidores(instancias, cadastrados) {
                    normalizarMac(instancia.mac_address || instancia.name);
         });
 
+        // A rota buscarserverPorEmpresa devolve uma linha por métrica da instância,
+        // já com especificacao (ex: cpu_use_percent), min e max.
+        const limites = servidorCadastrado
+            ? cadastrados
+                .filter(function (linha) {
+                    return linha.id === servidorCadastrado.id && linha.especificacao;
+                })
+                .map(function (linha) {
+                    return {
+                        componente: linha.especificacao,
+                        min: linha.min,
+                        max: linha.max
+                    };
+                })
+            : [];
+
         return {
             ...instancia,
 
@@ -137,7 +153,7 @@ function relacionarNomesServidores(instancias, cadastrados) {
                 ? servidorCadastrado.nome
                 : instancia.name,
 
-            limites: []
+            limites: limites
         };
     });
 }
@@ -248,36 +264,10 @@ async function services() {
             );
         }
 
-        const servidoresRelacionados = relacionarNomesServidores(
-    dadosDashboard.instances || [],
-    servidoresCadastrados
-);
-
-servidores = await Promise.all(
-    servidoresRelacionados.map(async function (servidor) {
-
-        if (!servidor.id) {
-            return servidor;
-        }
-
-        try {
-            const limites = await buscarLimitesServidor(servidor.id);
-
-            return {
-                ...servidor,
-                limites: limites
-            };
-
-        } catch (erro) {
-            console.error(
-                `Erro ao buscar limites de ${servidor.name}:`,
-                erro
-            );
-
-            return servidor;
-        }
-    })
-);
+        servidores = relacionarNomesServidores(
+            dadosDashboard.instances || [],
+            servidoresCadastrados
+        );
 
         listarServidores();
         carregarFiltroAlertas(servidores);
@@ -365,12 +355,12 @@ function criarComponente(servidor) {
     var recebido = servidor.network_received;
     var perdido = servidor.package_drop;
 
-    var classeCpu = classificarMetrica(cpu, servidor, ["cpu"]);
-    var classeRam = classificarMetrica(ram, servidor, ["ram"]);
-    var classeDisco = classificarMetrica(disco, servidor, ["disco"]);
-    var ClasseEnviado = classificarMetrica(enviado, servidor, ["enviado"]);
-    var ClasseRecebido = classificarMetrica(recebido, servidor, ["recebido"]);
-    var ClassePerdido = classificarMetrica(perdido, servidor, ["perdido"]);
+    var classeCpu = classificarMetrica(cpu, servidor, ["cpu_use_percent"]);
+    var classeRam = classificarMetrica(ram, servidor, ["ram_use_percent"]);
+    var classeDisco = classificarMetrica(disco, servidor, ["disk_use_percent"]);
+    var ClasseEnviado = classificarMetrica(enviado, servidor, ["network_sent"]);
+    var ClasseRecebido = classificarMetrica(recebido, servidor, ["network_received"]);
+    var ClassePerdido = classificarMetrica(perdido, servidor, ["package_drop_total"]);
 
     return `
         <div class="box cursor-pointer" onclick="redirecionar('${servidor.id}')">
@@ -388,34 +378,34 @@ function criarComponente(servidor) {
 
             <div class="${classeDados}">
 
-                <div class="ordem">
+                <div class="ordem ${classeCpu}">
                     <span>CPU</span>
-                    <span class="${classeCpu}">${cpu}%</span>
+                    <span>${cpu}%</span>
                 </div>
 
-                <div class="ordem">
+                <div class="ordem ${classeRam}">
                     <span>RAM</span>
-                    <span class="${classeRam}">${ram}%</span>
+                    <span>${ram}%</span>
                 </div>
 
-                <div class="ordem">
+                <div class="ordem ${classeDisco}">
                     <span>Disco</span>
-                    <span class="${classeDisco}">${disco}%</span>
+                    <span>${disco}%</span>
                 </div>
 
-                <div class="ordem">
+                <div class="ordem ${ClasseEnviado}">
                     <span>Enviado</span>
-                    <span class="${ClasseEnviado}">${enviado} Kbps</span>
+                    <span>${enviado} Kbps</span>
                 </div>
 
-                <div class="ordem">
+                <div class="ordem ${ClasseRecebido}">
                     <span>Recebido</span>
-                    <span class="${ClasseRecebido}">${recebido} Kbps</span>
+                    <span>${recebido} Kbps</span>
                 </div>
 
-                <div class="ordem">
+                <div class="ordem ${ClassePerdido}">
                     <span>Perdido</span>
-                    <span class="${ClassePerdido}">${perdido}</span>
+                    <span>${perdido}</span>
                 </div>
 
             </div>
@@ -447,22 +437,26 @@ function classificarMetrica(valor, servidor, componentes) {
         return "";
     }
 
-    const minimo = Number(limite.min);
-    const maximo = Number(limite.max);
+    // null/"" significa limite não configurado (Number(null) viraria 0)
+    const temMinimo = limite.min !== null && limite.min !== "" && Number.isFinite(Number(limite.min));
+    const temMaximo = limite.max !== null && limite.max !== "" && Number.isFinite(Number(limite.max));
 
-    if (!Number.isFinite(minimo) || !Number.isFinite(maximo)) {
+    if (!temMinimo && !temMaximo) {
         return "";
     }
 
-    if (valorNumerico < minimo) {
+    const minimo = Number(limite.min);
+    const maximo = Number(limite.max);
+
+    if (temMinimo && valorNumerico < minimo) {
         return "metrica-baixa";
     }
 
-    if (valorNumerico > maximo) {
+    if (temMaximo && valorNumerico > maximo) {
         return "metrica-perigo";
     }
 
-    if (valorNumerico >= maximo * 0.8) {
+    if (temMaximo && valorNumerico >= maximo * 0.8) {
         return "metrica-alerta";
     }
 
