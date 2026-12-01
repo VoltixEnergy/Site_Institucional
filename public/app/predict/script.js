@@ -139,9 +139,36 @@ function desenharGrafico() {
         y: { min: 0, max: 100, ticks: { callback: (v) => v + "%" } },
         x: { ticks: { maxTicksLimit: 10, maxRotation: 0, autoSkip: false } },
       },
-      plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8 } } },
+      plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 44, boxHeight: 10, padding: 16, generateLabels: gerarLegenda } } },
     },
   });
+}
+
+// Desenha o risquinho da legenda: linha cheia (medido) ou pontilhada (previsto).
+function desenharRisco(cor, pontilhado) {
+  const c = document.createElement("canvas");
+  c.width = 24;
+  c.height = 10;
+  const ctx = c.getContext("2d");
+  ctx.strokeStyle = cor;
+  ctx.lineWidth = 2;
+  if (pontilhado) ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  ctx.moveTo(0, 5);
+  ctx.lineTo(24, 5);
+  ctx.stroke();
+  return c;
+}
+
+// Pega a legenda padrão do Chart.js e troca a bolinha pelo risquinho de cada linha.
+function gerarLegenda(chart) {
+  const itens = Chart.defaults.plugins.legend.labels.generateLabels(chart);
+  for (let i = 0; i < itens.length; i++) {
+    const dataset = chart.data.datasets[itens[i].datasetIndex];
+    const pontilhado = Array.isArray(dataset.borderDash) && dataset.borderDash.length > 0;
+    itens[i].pointStyle = desenharRisco(dataset.borderColor, pontilhado);
+  }
+  return itens;
 }
 
 // KPIs de CPU, RAM e disco: o valor previsto no FIM do cenário, do que está selecionado.
