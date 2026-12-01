@@ -365,12 +365,12 @@ function criarComponente(servidor) {
     var recebido = servidor.network_received;
     var perdido = servidor.package_drop;
 
-    var classeCpu = classificarMetrica(cpu, servidor, ["cpu_use_percent"]);
-    var classeRam = classificarMetrica(ram, servidor, ["ram_use_percent"]);
-    var classeDisco = classificarMetrica(disco, servidor, ["disk_use_percent"]);
-    var ClasseEnviado = classificarMetrica(enviado, servidor, ["network_sent"]);
-    var ClasseRecebido = classificarMetrica(recebido, servidor, ["network_received"]);
-    var ClassePerdido = classificarMetrica(perdido, servidor, ["package_drop_total"]);
+    var classeCpu = classificarMetrica(cpu, servidor, ["cpu"]);
+    var classeRam = classificarMetrica(ram, servidor, ["ram"]);
+    var classeDisco = classificarMetrica(disco, servidor, ["disco"]);
+    var ClasseEnviado = classificarMetrica(enviado, servidor, ["enviado"]);
+    var ClasseRecebido = classificarMetrica(recebido, servidor, ["recebido"]);
+    var ClassePerdido = classificarMetrica(perdido, servidor, ["perdido"]);
 
     return `
         <div class="box cursor-pointer" onclick="redirecionar('${servidor.id}')">
@@ -447,25 +447,22 @@ function classificarMetrica(valor, servidor, componentes) {
         return "";
     }
 
-    // min/max podem vir nulos (rede só tem mínimo, perda de pacotes só tem máximo)
-    const minimo = limite.min === null || limite.min === undefined ? NaN : Number(limite.min);
-    const maximo = limite.max === null || limite.max === undefined ? NaN : Number(limite.max);
-    const temMinimo = Number.isFinite(minimo);
-    const temMaximo = Number.isFinite(maximo);
+    const minimo = Number(limite.min);
+    const maximo = Number(limite.max);
 
-    if (!temMinimo && !temMaximo) {
+    if (!Number.isFinite(minimo) || !Number.isFinite(maximo)) {
         return "";
     }
 
-    if (temMinimo && valorNumerico < minimo) {
+    if (valorNumerico < minimo) {
         return "metrica-baixa";
     }
 
-    if (temMaximo && valorNumerico > maximo) {
+    if (valorNumerico > maximo) {
         return "metrica-perigo";
     }
 
-    if (temMaximo && valorNumerico >= maximo * 0.8) {
+    if (valorNumerico >= maximo * 0.8) {
         return "metrica-alerta";
     }
 
