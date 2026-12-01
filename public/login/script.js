@@ -51,7 +51,13 @@ async function entrar() {
             sessionStorage.CARGO = json.data.cargo;
             sessionStorage.COMPANY_NAME = json.data.nome_fantasia;
             sessionStorage.FUNCIONARIOS = JSON.stringify(json.data.funcionarios);
-            window.location = "../app";
+
+            if (json.data.cargo == 1)
+              window.location = "../app";
+            if (json.data.cargo == 2)
+              window.location = "../app/noc";
+            if (json.data.cargo == 3)
+              window.location = "../app/observability";
 
             } else {
 

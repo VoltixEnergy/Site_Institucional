@@ -109,9 +109,9 @@
 
 .conteudo {
     display: grid;
-    /* keep two fluid columns and a narrow right column, but allow the right column
-       to flex a bit so the layout doesn't break on intermediate desktop widths */
-    grid-template-columns: minmax(300px, 1fr) minmax(300px, 1fr) minmax(260px, 320px);
+    /* minmax(0, 1fr) permite que as colunas encolham abaixo do conteúdo
+       (evita o canvas/cards empurrarem a largura para fora da tela) */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(260px, 320px);
     gap: 22px;
     margin-top: 15px;
     /* align items to the start so each column sizes to its own content
@@ -127,6 +127,9 @@
     border-radius:15px;
     padding:15px;
     background:white;
+    /* itens de grid têm min-width:auto por padrão; isso destrava o encolhimento */
+    min-width: 0;
+    box-sizing: border-box;
 }
 
 
@@ -162,10 +165,13 @@
 
 .card {
     flex:1;
+    /* permite o card encolher mesmo com textos longos */
+    min-width: 0;
     border:1px solid #222;
     border-radius:5px;
     padding:12px;
     background:white;
+    box-sizing: border-box;
 }
 
 .card span {
@@ -211,11 +217,15 @@
 .grafico {
     border-radius: 12px;
     padding: 16px 14px 10px 14px;
-    flex: 1;
-    /* increase default chart height so charts are more readable on desktop
-       notebook/laptop sizes get a slightly smaller value via media query */
-    min-height: 520px;
+    /* altura EXPLÍCITA (não min-height): necessário para o canvas com
+       height:100% funcionar e para o Chart.js (maintainAspectRatio:false)
+       não crescer sem limite */
+    height: 380px;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
     position: relative;
+    box-sizing: border-box;
 }
 
 
@@ -223,13 +233,13 @@
 .grafico canvas {
     border: solid 1px black;
     border-radius:8px;
-    /* make the canvas fill the .grafico container height so Chart.js
-       with maintainAspectRatio:false renders taller charts */
+    /* preenche o container .grafico */
     width: 100% !important;
     height: 100% !important;
+    max-width: 100%;
     padding: 0;
     box-sizing: border-box;
-
+    display: block;
 }
 
 
@@ -361,8 +371,8 @@
     .conteudo{
 
         grid-template-columns:
-        minmax(280px,1fr)
-        minmax(280px,1fr)
+        minmax(0,1fr)
+        minmax(0,1fr)
         280px;
 
         gap:15px;
@@ -387,7 +397,8 @@
 
 
     .grafico {
-        min-height: 460px;
+        height: 340px;
+        min-height: 0;
     }
 
 }
@@ -482,7 +493,8 @@
 
     .grafico {
         width:100%;
-        min-height:250px;
+        height:280px;
+        min-height:0;
         padding:10px;
         box-sizing:border-box;
     }
@@ -490,7 +502,8 @@
 
     .grafico canvas {
         width:100% !important;
-        height:auto !important;
+        /* altura vem do container .grafico (Chart.js com maintainAspectRatio:false) */
+        height:100% !important;
         padding:0;
     }
 

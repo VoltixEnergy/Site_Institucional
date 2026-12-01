@@ -1,409 +1,402 @@
+/* Mesmas cores da NOC */
 :root {
-            --orange-400: #fb923c;
-            --orange-500: #f97316;
-            --orange-600: #ea580c;
+  --orange-400: #fb923c;
+  --orange-500: #f97316;
+  --orange-600: #ea580c;
 
-            --blue-50: #eff6ff;
-            --blue-100: #dbeafe;
-            --blue-200: #bfdbfe;
-            --blue-300: #93c5fd;
-            --blue-400: #60a5fa;
-            --blue-500: #3b82f6;
-            --blue-600: #2563eb;
-            --blue-700: #1d4ed8;
-            --blue-800: #1e40af;
-            --blue-900: #1e3a8a;
-            --blue-950: #172554;
 
-            --slate-50: #f8fafc;
-            --slate-100: #f1f5f9;
-            --slate-200: #e2e8f0;
-            --slate-300: #cbd5e1;
-            --slate-400: #94a3b8;
-            --slate-500: #64748b;
-            --slate-600: #475569;
-            --slate-700: #334155;
-            --slate-800: #1e293b;
-            --slate-900: #0f172a;
-            --slate-950: #020617;
+  --blue-50: #eff6ff;
+  --blue-100: #dbeafe;
+  --blue-200: #bfdbfe;
+  --blue-300: #93c5fd;
+  --blue-400: #60a5fa;
+  --blue-500: #3b82f6;
+  --blue-600: #2563eb;
+  --blue-700: #1d4ed8;
+  --blue-800: #1e40af;
+  --blue-900: #1e3a8a;
+  --blue-950: #172554;
 
-            --background: var(--slate-200);
-            --foreground: var(--slate-950);
-            --primary: var(--blue-900);
-            --highlight: var(--orange-500);
-            }
 
-        *, *::after, *::before {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            transition: all 0.3s ease !important;
-        }
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-800: #1e293b;
+  --slate-900: #0f172a;
+  --slate-950: #020617;
 
-        a {
-            all: unset;
-        }
 
-        body {
-            font-family: 'Exo 2', sans-serif;
-            background-color: var(--background);
-            color: var(--foreground);
-            position: relative;
-        }
+  --background: var(--slate-200);
+  --foreground: var(--slate-950);
+  --primary: var(--blue-900);
+  --highlight: var(--orange-500);
 
-        /* Navbar */
-        .navbar {
-            width: 18rem;
-            height: 100dvh;
-            position: fixed;
-            top: 0;
-            left: 0;
-            z-index: 100;
 
-            background: var(--slate-900);
-            color: var(--slate-200);
-            
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            align-items: start;
-            padding: 4rem 2rem 2rem;
-        }
+  --danger: #e11d48;
+  --safe: #16a34a;
+  --under: #0891b2;
+}
 
-        .navbar .logo {
-            display: flex;
-            gap: 0.8rem;
-            justify-content: center;
-            align-items: center;
-            pointer-events: none;
-            user-select: none;
-        }
 
-        .navbar .logo img {
-            width: 3.4rem;
-        }
+/* A navbar, o header mobile e o .content vêm do dashboard-layout.css */
 
-        .navbar .logo span {
-            font-size: 1.6rem;
-            font-weight: 550;
-        }
 
-        .navbar .navbar-items {
-            display: flex;
-            flex-direction: column;
-            gap: 0.8rem;
-            width: 96%;
-        }
+.content {
+  max-width: 90rem !important;
+}
 
-        .navbar .navbar-items .item {
-            font-size: 1.2rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-            font-weight: 500;
-            color: var(--slate-300);
-            width: 100%;
-            padding: 0.8rem 0 0.8rem 0.8rem;
-            border-radius: 0.2rem;
-        }
 
-        .navbar .navbar-items .item:hover {
-            color: var(--slate-50);
-            background-color: var(--slate-950);
-        }
+.dash-servidor {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+}
 
-        .navbar .navbar-items .item i {
-            font-size: 1.6rem;
-            cursor: pointer;
-        }
 
-        .navbar .navbar-items .active {
-            color: var(--highlight) !important;
-            background-color: var(--slate-950);
-            border-left: 3px solid #FF8C42;
-        }
+/* Card padrão (mesmo visual das caixas da NOC) */
+.card {
+  background-color: var(--slate-50);
+  border-radius: 10px;
+  box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+  padding: 1rem;
+  overflow: hidden;
+}
 
-        .navbar .user-data {
-            display: flex;
-            justify-content: space-around;
-            align-self: center;
-            align-items: center;
-            padding: 0.8rem;
-            background: var(--slate-700);
-            border-radius: 0.4rem;
-            gap: 0.5rem;
-        }
 
-        .navbar .user-data .icon {
-            width: 2.6rem;
-            height: 2.6rem;
-            border-radius: 4rem;
+/* ---------------- TOPO ---------------- */
 
-            background: var(--blue-100);
-            color: var(--blue-700);
 
-            font-size: 1.2rem;
-            font-weight: 600;
+.dash-topo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
 
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
 
-        .navbar .user-data .info {
-            display: flex;
-            flex-direction: column;
-        }
+.dash-topo .go-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background-color: var(--slate-900);
+  color: white;
+  font-size: 1.3rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
 
-        .navbar .user-data .info .name {
-            font-size: 0.98rem;
-            color: var(--slate-100);
-        }
 
-        .navbar .user-data .info .email {
-            font-size: 0.85rem;
-            color: var(--slate-300);
-        }
+.dash-topo .go-back:hover {
+  background-color: #ff6b1a;
+}
 
-        .navbar .user-data .exit-button {
-            font-size: 1.6rem;
-            cursor: pointer;
-        }
 
-        .navbar .user-data .exit-button:hover {
-            color: var(--highlight);
-        }
+.dash-topo h1 {
+  flex: 1;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--slate-900);
+}
 
-/* ------------------- DASHBOARD CSS CONTENT -------------------------- */
 
-        .specific-dash-content {
+.dash-topo .day-qtd-alerts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 0.5rem 1rem;
+  background-color: var(--slate-50);
+  border: 2px solid var(--orange-400);
+  border-radius: 0.5rem;
+  color: var(--orange-400);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
 
-            margin-left: 18rem;
-            width: (100% - 18rem) ;
-            height: 100dvh;
-        }
 
-        .specific-dash-content .header {
-            width: 100%;
-            height: 10%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            color: var(--orange-600);
-        }
+/* ---------------- BOTÕES DE COMPONENTE ---------------- */
 
-        .specific-dash-content .header a {
-            text-decoration: none;
-        }
 
-        .specific-dash-content .header .go-back{
-            margin-left: 100%;
-            font-size: 60px;
-        }
+.component-selection {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
 
-        .specific-dash-content .header .go-back:hover{
-            color: var(--orange-400);
-        }
 
-        .specific-dash-content .header .server-name {
-            font-size: 40px;
-        }
-        
-        .specific-dash-content .header .day-qtd-alerts {
-            display: flex;
-            width: 10%;
-            flex-direction: column;
-            font-size: 25px;
-            justify-content: center;
-            align-items: center;
-        }
+.component-selection button {
+  font-family: "Exo 2", sans-serif;
+  padding: 7px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid var(--slate-300);
+  border-radius: 8px;
+  background-color: white;
+  color: var(--slate-800);
+  cursor: pointer;
+  transition: 0.2s;
+}
 
-        .specific-dash-content .component-selection {
-            width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: space-evenly;
-        }
 
-        .specific-dash-content .component-selection button {
-            border: 2px solid #ffd8b0;
-            background-color: #FFF;
-            color: var(--orange-400);
-            font-size: 30px;
-            border-radius: 10px;
-            height: 20%;
-            width: 10%;
-        }
+.component-selection button:hover {
+  border-color: var(--orange-500);
+  color: var(--orange-500);
+}
 
-        .specific-dash-content .component-selection button:hover {
-            color: var(--orange-500);
-            border-color: var(--orange-500);
-        }
 
-        .specific-dash-content .component-selection .selected {
-            border: 2px solid var(--orange-500);
-            background-color: var(--orange-500);
-            color: #FFF;
-            border-radius: 10px;
-            height: 20%;
-            width: 10%;
-        }
+.component-selection .selected,
+.component-selection .selected:hover {
+  background-color: var(--slate-900);
+  border-color: var(--slate-900);
+  color: white;
+}
 
-        .specific-dash-content .component-selection .selected:hover {
-            border-color: var(--orange-500);
-            background-color: var(--orange-500);
-            color: #FFF;
-        }
 
-        .specific-dash-content .middle {
-            height: 40%;
-            width: 100%;
-            display: flex;
-        }
+/* ---------------- MEIO ---------------- */
 
-        .specific-dash-content .middle .line-grafic {
-            border: 2px solid transparent;
-            background-color: #FFF;
-            border-radius: 10px;
-            width: 50%;
-            height: 100%;
-            margin-left: 1%;
-            margin-top: 1%;
-        }
 
-        .specific-dash-content .middle .component-kpis {
-            background-color: transparent;
-            width: 26%;
-            height: 100%;
-            margin-left: 1%;
-            margin-top: 1%;
+.dash-meio {
+  display: flex;
+  gap: 15px;
+  height: 40dvh;
+}
 
-            display: flex;
-            flex-wrap: wrap;
-            align-content: space-around;
-            justify-content: space-around;
-        }
-        
-        .specific-dash-content .middle .component-kpis div {
-            border: 2px solid transparent;
-            background-color: #FFF;
-            border-radius: 10px;
-            width: 90%;
-            height: 28%;
 
-            font-size: 30px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
+.dash-meio .line-grafic {
+  flex: 2;
+}
 
-        .specific-dash-content .footer {
-            height: 45%;
-            width: 100%;
-            display: flex;
-        }
 
-        .specific-dash-content .footer .bar-grafic {
-            border: 2px solid transparent;
-            background-color: #FFF;
-            border-radius: 10px;
-            width: 45%;
-            height: 90%;
-            margin-left: 1%;
-            margin-top: 2%;
-            align-content: center;
-            justify-content: center;
-        }
+.component-kpis {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
 
-        .specific-dash-content .footer .doughnut-grafic {
-            border: 2px solid transparent;
-            background-color: #FFF;
-            border-radius: 10px;
-            height: 90%;
-            width: 20%;
-            margin-left: 1%;
-            margin-top: 2%;
-            align-content: center;
-            justify-content: center;
-        }
-        
-        .specific-dash-content .footer .alerts-conteiner {
-    border: 2px solid transparent;
-    background-color: #FFF;
-    border-radius: 10px;
-    height: 90%;
-    width: 31%;
-    margin-left: 1%;
-    margin-top: 2%;
-    padding: 0.6rem;
-    display: flex;
+
+/* KPI no mesmo estilo dos KPIs da NOC */
+.kpi {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.5rem 0.8rem;
+  background-color: var(--slate-50);
+  border: 2px solid var(--slate-950);
+  border-radius: 0.5rem;
+  color: var(--slate-900);
+}
+
+
+.kpi .kpi-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+
+.kpi .kpi-topo h2 {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+
+.kpi .kpi-topo i {
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+
+.kpi > span {
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+
+/* Cores do status (classes colocadas pelo script.js) */
+.component-kpis .status-critical { color: var(--danger); }
+.component-kpis .status-warning  { color: var(--orange-400); }
+.component-kpis .status-low      { color: var(--blue-900); }
+.component-kpis .status-normal   { color: var(--safe); }
+.component-kpis .status-unknown  { color: var(--slate-500); }
+
+
+/* ---------------- BAIXO ---------------- */
+
+
+.dash-baixo {
+  display: flex;
+  gap: 15px;
+  height: 38dvh;
+}
+
+
+.dash-baixo .bar-grafic {
+  flex: 2;
+}
+
+
+.dash-baixo .doughnut-grafic {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+.alerts-box {
+  flex: 1.5;
+  min-width: 270px;
+  display: flex;
+  flex-direction: column;
+}
+
+
+.alerts-box h2 {
+  margin: 0 0 0.8rem;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--slate-900);
+}
+
+
+.alerts-conteiner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  padding: 4px 4px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--slate-300) transparent;
+}
+
+
+.alerts-conteiner .no-alerts {
+  margin: auto;
+  color: var(--slate-500);
+  font-size: 14px;
+  text-align: center;
+}
+
+
+/* Cada alerta (mesmo visual dos alertas da NOC) */
+.alerts-conteiner .alert {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--slate-200);
+  border-left: 5px solid var(--slate-400);
+  border-radius: 9px;
+  background-color: white;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  font-size: 12px;
+  color: var(--slate-600);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+
+.alerts-conteiner .alert:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.10);
+}
+
+
+.alerts-conteiner .alert .alert-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--slate-800);
+}
+
+
+.alerts-conteiner .alert .alert-component {
+  text-transform: uppercase;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 4px 7px;
+  border-radius: 5px;
+  background-color: var(--slate-100);
+  color: var(--slate-700);
+}
+
+
+.alerts-conteiner .alert .alert-date {
+  font-size: 11px;
+  color: var(--slate-500);
+}
+
+
+/* CRÍTICO - VERMELHO */
+.alerts-conteiner .alert.alert-critical {
+  border-color: #fecaca;
+  border-left-color: #fc5656;
+  background-color: #fef2f2;
+}
+.alerts-conteiner .alert.alert-critical .alert-type { color: var(--danger); }
+
+
+/* ATENÇÃO - AMARELO */
+.alerts-conteiner .alert.alert-warning {
+  border-color: #fde68a;
+  border-left-color: #eeeb41c0;
+  background-color: #fefce8;
+}
+.alerts-conteiner .alert.alert-warning .alert-type { color: #b78500; }
+
+
+/* BAIXO - AZUL */
+.alerts-conteiner .alert.alert-low {
+  border-color: #bfdbfe;
+  border-left-color: #6898ff;
+  background-color: #eff6ff;
+}
+.alerts-conteiner .alert.alert-low .alert-type { color: var(--blue-700); }
+
+
+/* ---------------- TELAS MENORES ---------------- */
+
+
+@media (max-width: 900px) {
+  .dash-meio,
+  .dash-baixo {
     flex-direction: column;
-    gap: 0.5rem;
-    overflow-y: auto;
+    height: auto;
+  }
+
+
+  .card {
+    min-height: 300px;
+  }
+
+
+  .kpi {
+    min-height: 6rem;
+  }
+
+
+  .alerts-box {
+    min-width: 100%;
+    height: 400px;
+  }
 }
-
-
-.specific-dash-content .footer .alerts-conteiner .no-alerts {
-    margin: auto;
-    color: var(--slate-500);
-    font-size: 18px;
-    text-align: center;
-}
-
-
-.specific-dash-content .footer .alerts-conteiner .alert {
-    border: 3px solid #cecdcd;
-    border-left-width: 8px;
-    border-radius: 10px;
-    background-color: transparent;
-    width: 100%;
-    padding: 0.5rem 0.7rem;
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    font-size: 14px;
-}
-
-
-.specific-dash-content .footer .alerts-conteiner .alert .alert-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 16px;
-}
-
-
-.specific-dash-content .footer .alerts-conteiner .alert .alert-component {
-    background: var(--slate-200);
-    color: var(--slate-700);
-    border-radius: 6px;
-    padding: 0 0.5rem;
-    font-weight: 600;
-}
-
-
-.specific-dash-content .footer .alerts-conteiner .alert .alert-date { color: var(--slate-500); font-size: 12px; }
-
-
-.specific-dash-content .footer .alerts-conteiner .alert.alert-critical { border-color: #ff002b; }
-.specific-dash-content .footer .alerts-conteiner .alert.alert-critical .alert-type { color: #ff002b; }
-.specific-dash-content .footer .alerts-conteiner .alert.alert-warning { border-color: #ffc013; }
-.specific-dash-content .footer .alerts-conteiner .alert.alert-warning .alert-type { color: #b78500; }
-.specific-dash-content .footer .alerts-conteiner .alert.alert-low { border-color: #3b82f6; }
-.specific-dash-content .footer .alerts-conteiner .alert.alert-low .alert-type { color: #2563eb; }
-
-        /* Cores do KPI de status (CRÍTICO / ATENÇÃO / BAIXO / NORMAL / SEM DADOS) */
-        .specific-dash-content .middle .component-kpis .status-critical { color: #dc2626; }
-        .specific-dash-content .middle .component-kpis .status-warning  { color: #d97706; }
-        .specific-dash-content .middle .component-kpis .status-low      { color: var(--blue-600); }
-        .specific-dash-content .middle .component-kpis .status-normal   { color: #16a34a; }
-        .specific-dash-content .middle .component-kpis .status-unknown  { color: var(--slate-500); }
-
-        /* Nomes de KPI mais longos (ex.: "Alertas críticos de LOST PACKGES hoje") não estouram o cartão */
-        .specific-dash-content .middle .component-kpis div b:first-child {
-            font-size: 22px;
-            text-align: center;
-        }

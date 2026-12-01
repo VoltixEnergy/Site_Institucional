@@ -1,17 +1,33 @@
-const roleHash = {
-  0: "Novo parceiro",
-  1: "Gestor TI",
-  2: "Analista NOC",
+const VOLTIX_COMPANY_ID = "f5ae3d95-02da-49f6-ba72-4a3913bb6c67"
+
+const ROLES = {
+  0: { label: "Novo parceiro", restricted: true },
+  1: { label: "Gestor TI" },
+  2: { label: "Analista NOC" },
+  3: { label: "Engenheiro de Software" },
 }
 
+const isFromVoltix = () =>
+  sessionStorage.getItem("ID_EMPRESA") === VOLTIX_COMPANY_ID
+
+const getRoleLabel = (role) => ROLES[role]?.label ?? "Cargo desconhecido"
+
+const buildRoleOptions = (selected = null) =>
+  Object.entries(ROLES)
+    .map(([value, { label, restricted }]) => {
+      const isSelected = selected !== null && Number(value) === Number(selected)
+      const blocked = restricted && !isFromVoltix()
+
+      if (blocked && !isSelected) return ""
+
+      return `<option value="${value}" ${isSelected ? "selected" : ""} ${blocked ? "disabled" : ""}>${label}</option>`
+    })
+    .join("")
+
 const fillRolesAtNewCode = () => {
-  const newPartnerOpt = document.getElementById("newPartnerOpt")
-
-  const userCompanyId = sessionStorage.getItem("ID_EMPRESA")
-
-  if (userCompanyId === "f5ae3d95-02da-49f6-ba72-4a3913bb6c67") 
-    newPartnerOpt.classList.remove("hidden")
-  
+  document
+    .getElementById("newRoleSelect")
+    .insertAdjacentHTML("beforeend", buildRoleOptions())
 }
 
 const getCodes = async () => {
@@ -42,8 +58,6 @@ const getCodes = async () => {
 
   const codesContainer = document.getElementById("codesContainer")
 
-  const userCompanyId = sessionStorage.getItem("ID_EMPRESA")
-  const isFromVoltix = userCompanyId === "f5ae3d95-02da-49f6-ba72-4a3913bb6c67"
   data.forEach(code => {
     const { atualizado_em, cargo, codigo, criado_em, deletado_em, expira_em, id, usado_em } = code
 
@@ -56,9 +70,7 @@ const getCodes = async () => {
           <div class="role-select-group">
             <i class="ph-bold ph-briefcase role-icon"></i>
             <select id="roleSelect-${elementId}" class="role-select" onchange="editRole('${elementId}')">
-              <option value="0" ${cargo === 0 ? "selected" : ""} ${isFromVoltix ? "" : "hidden disabled"}>Novo parceiro</option>
-              <option value="1" ${cargo === 1 ? "selected" : ""}>Gestor TI</option>
-              <option value="2" ${cargo === 2 ? "selected" : ""}>Analista NOC</option>
+              ${buildRoleOptions(cargo)}
             </select>
           </div>
       
@@ -156,7 +168,7 @@ const dateToTime = (date) => {
 }
 
 const copyCode = (elementId) => {
-  navigator.clipboard.writeText(elementId.substring(0, 6))
+  navigator.clipboard.writeText(elementId.split("_")[0])
   showToast("Código copiado para sua área de transferência.", "success")
 }
 
@@ -289,17 +301,17 @@ const editRole = (elementId) => {
   `
 
   const roleSelected = document.getElementById(`roleSelect-${elementId}`).value
-  showDialog(`Alterar cargo: <span class="font-bold">${roleHash[roleSelected]}</span>`, dialogBody)
+  showDialog(`Alterar cargo: <span class="font-bold">${getRoleLabel(roleSelected)}</span>`, dialogBody)
 }
 
 const editRoleConfirmed = async (elementId) => {
-  const button = document.getElementById("disableCodeConfirmedButton")
+  const button = document.getElementById("editRoleConfirmedButton")
   const roleSelected = document.getElementById(`roleSelect-${elementId}`).value
   toggleDisableButton(button)
 
   const codeId = elementId.split("_")[1]
 
-  const body ={ 
+  const body = { 
     "id": codeId, 
     "role": roleSelected, 
     "email": null, 
@@ -351,7 +363,7 @@ const sendCode = () => {
   const dialogBody = `
     <div class="confirm-details">
       <div class="details-info">
-        <span class="detail-row"><p class="detail-label">Cargo:</p> ${roleHash[newRoleSelect]}</span>
+        <span class="detail-row"><p class="detail-label">Cargo:</p> ${getRoleLabel(newRoleSelect)}</span>
         <span class="detail-row"><p class="detail-label">Email:</p> ${newEmailReceiver}</span>
       </div>
       <div class="details-actions">

@@ -30,7 +30,16 @@
   <script src="script.js"></script>
   <script src="../../js/sessao.js"></script>
 </head>
-
+<style>
+  .navegation {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    justify-items: center !important;
+  }
+</style>
 <body onload="carregarInformacoesUsuario(); loadData();">
   <header class="mobile-header">
     <div class="user-data">
@@ -47,7 +56,10 @@
 
   <nav class="mobile-navbar">
     <a href="./" class="item active">
-      <i class="ph ph-chart-line"></i>
+      <i class="ph ph-bug-beetle"></i>
+    </a>
+    <a href="../dev/" class="item">
+      <i class="ph ph-git-diff"></i>
     </a>
   </nav>
 
@@ -56,12 +68,20 @@
       <img src="../../assets/icon/Logo.png"><span>Voltix</span>
     </div>
 
-    <nav class="navbar-items">
-      <a href="./" class="item active" id="navDashboard">
-        <i class="ph ph-chart-line"></i>
-        Dashboard
-      </a>
-    </nav>
+    <div class="navegation">
+      <nav class="navbar-items">
+        <a href="./" class="item active" id="navObservability">
+          <i class="ph ph-bug-beetle"></i>
+          Observabilidade
+        </a>
+      </nav>
+      <nav class="navbar-items">
+        <a href="../dev" class="item" id="navDev">
+          <i class="ph ph-git-diff"></i>
+          Comparação
+        </a>
+      </nav>
+    </div>
     
     <div class="user-data">
       <div class="icon avatarUsuario" id="avatarUsuario"></div>
@@ -75,6 +95,7 @@
     </div>
   </aside>
   <main class="content max-w-7xl!">
+    <h1 class="text-2xl font-semibold">Dashboard de Observabilidade</h1>
     <p class="text-xs text-slate-500 absolute top-2 right-2" id="lastModification">Última atualização em -</p>
     <section class="w-full flex items-center justify-between gap-2 flex-wrap">
   <div class="bg-slate-100 w-full h-40 flex-1 rounded-md p-4 relative min-w-52 border border-slate-900" id="statusCard">

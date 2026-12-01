@@ -1,215 +1,197 @@
-
 <!DOCTYPE html>
 <html lang="pt-br">
 
 <head>
-    <link rel="shortcut icon" href="../assets/icon/Logo.ico" type="image/x-icon">
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Voltix | NOC Dashboard</title>
+  <link rel="shortcut icon" href="../assets/icon/Logo.ico" type="image/x-icon">
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voltix | NOC Dashboard</title>
 
-    <link rel="stylesheet" href="../../css/dashboard-layout.css">
-    <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="../../css/dashboard-layout.css">
+  <link rel="stylesheet" href="./styles.css">
 
-    <script src="../../js/sessao.js"></script>
-    <script src="../../js/alerta.js"></script>
-    <script src="../../js/toast.js"></script>
-    <script src="./script.js"></script>
+  <script src="../../js/sessao.js"></script>
+  <script src="../../js/alerta.js"></script>
+  <script src="../../js/toast.js"></script>
+  <script src="./script.js"></script>
 
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+    rel="stylesheet">
 
-    <!-- scripts do Chart.js - 2022-1 -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- scripts do Chart.js - 2022-1 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <link rel="stylesheet" type="text/css"
-        href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+  <link rel="stylesheet" type="text/css"
+    href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" />
 </head>
 
 <body onload="carregarInformacoesUsuario()">
 
-    <header class="mobile-header">
-        <div class="user-data">
-            <div class="icon avatarUsuario" id="avatarUsuario"></div>
+  <header class="mobile-header">
+    <div class="user-data">
+      <div class="icon avatarUsuario" id="avatarUsuario"></div>
 
-            <div class="info">
-                <span class="name nomeUsuario" id="nomeUsuario"></span>
-                <span class="email emailUsuario" id="emailUsuario"></span>
-            </div>
+      <div class="info">
+        <span class="name nomeUsuario" id="nomeUsuario"></span>
+        <span class="email emailUsuario" id="emailUsuario"></span>
+      </div>
 
-            <i class="ph ph-sign-out exit-button" onclick="limparSessao()"></i>
-        </div>
-    </header>
+      <i class="ph ph-sign-out exit-button" onclick="limparSessao()"></i>
+    </div>
+  </header>
 
-    <nav class="mobile-navbar">
-        <a href="../" class="item active">
-            <i class="ph ph-chart-line"></i>
-        </a>
+  <nav class="mobile-navbar">
+    <a href="../" class="item active">
+      <i class="ph ph-hard-drives"></i>
+    </a>
+    <a href="../predict/" class="item">
+      <i class="ph ph-trend-up"></i>
+    </a>
+  </nav>
 
-        <a href="../users" class="item">
-            <i class="ph ph-users-three"></i>
-        </a>
+  <aside class="navbar">
+    <div class="logo">
+      <img src="../../assets/icon/Logo.png">
+      <span>Voltix</span>
+    </div>
 
-        <a href="../servers" class="item">
-            <i class="ph ph-hard-drives"></i>
-        </a>
-
-        <a href="../codes" class="item">
-            <i class="ph ph-numpad"></i>
-        </a>
+    <nav class="navbar-items">
+      <a href="../" class="item active" id="navDashboard">
+        <i class="ph ph-hard-drives"></i>
+        Servidores
+      </a>
+      <a href="../predict/" class="item" id="navPredict">
+        <i class="ph ph-trend-up"></i>
+        Previsão
+      </a>
     </nav>
 
-    <aside class="navbar">
-        <div class="logo">
-            <img src="../../assets/icon/Logo.png">
-            <span>Voltix</span>
-        </div>
+    <div class="user-data">
+      <div class="icon avatarUsuario" id="avatarUsuario"></div>
+      <div class="info">
+        <span class="name nomeUsuario" id="nomeUsuario"></span>
+        <span class="email emailUsuario" id="emailUsuario"></span>
+      </div>
+      <i class="ph ph-sign-out exit-button" onclick="limparSessao()"></i>
+    </div>
+  </aside>
 
-        <nav class="navbar-items">
-            <a href="../" class="item active" id="navDashboard">
-                <i class="ph ph-chart-line"></i>
-                Dashboard
-            </a>
-            <a href="../users" class="item" id="navUser">
-                <i class="ph ph-users-three"></i>
-                Funcionários
-            </a>
-            <a href="../servers" class="item" id="navServer">
-                <i class="ph ph-hard-drives"></i>
-                Servidores
-            </a>
-            <a href="../codes" class="item" id="navCode">
-                <i class="ph ph-numpad"></i>
-                Códigos
-            </a>
-        </nav>
-
-        <div class="user-data">
-            <div class="icon avatarUsuario" id="avatarUsuario"></div>
-            <div class="info">
-                <span class="name nomeUsuario" id="nomeUsuario"></span>
-                <span class="email emailUsuario" id="emailUsuario"></span>
+  <main class="content">
+    <div class="container">
+      <div class="em_breve">
+        <div class="container-kpi">
+          <div class="kpi seguro quantitativa">
+            <div>
+              <h2>Servidores Ativos</h2>
+              <i class="ph ph-hard-drives" style="font-size: 32px;"></i>
             </div>
-            <i class="ph ph-sign-out exit-button" onclick="limparSessao()"></i>
-        </div>
-    </aside>
 
-    <main class="content">
-        <div class="container">
-            <div class="em_breve">
-                <div class="container-kpi">
-                    <div class="kpi seguro quantitativa">
-                        <div>
-                            <h2>Servidores Ativos</h2>
-                            <i class="ph ph-hard-drives" style="font-size: 32px;"></i>
-                        </div>
+            <span id="kpiServidoresAtivos">0/0 total</span>
 
-                        <span id="kpiServidoresAtivos">0/0 total</span>
-
-                        <div class="tooltip">
-                            Quantidade de servidores ativos em relação ao total
-                            de servidores cadastrados na empresa.
-                        </div>
-                    </div>
-
-                    <div class="kpi alerta quantitativa">
-                        <div>
-                            <h2>Servidores em Alertas</h2>
-                            <i class="ph ph-warning" style="font-size: 32px;"></i>
-                        </div>
-
-                        <span id="kpiServidoresAlertas">0/0 ativos</span>
-
-                        <div class="tooltip">
-                            Quantidade de servidores em alertas
-                            em relação ao total de servidores ativos.
-                        </div>
-                    </div>
-
-                    <div class="kpi perigo qualitativa">
-                        <div>
-                            <h2>Menor Eficiência</h2>  <!-- Maior perda de pacotes -->
-                            <i class="ph ph-lightning-slash" style="font-size: 32px;"></i>
-                        </div>
-
-                        <span id="kpiMenorEficiencia">-</span>
-
-                        <div class="tooltip">
-                            Identifica o servidor que apresenta o menor índice de eficiência. 
-                            Aquele que está tendo mais perda de pacotes.
-                        </div>
-                    </div>
-
-                    <div class="kpi perigo qualitativa">
-                        <div>
-                            <h2>Menor disponibilidade de Recursos</h2>
-                            <i class="ph ph-thermometer-hot" style="font-size: 32px;"></i>
-                        </div>
-
-                        <span id="kpiMaiorTemperatura">-</span>
-
-                        <div class="tooltip">
-                            Indica o servidor com a menor disponibilidade de recursos, aquele
-                            com maiores valores de CPU, RAM e Disco.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="dados">
-                    <div class="server">
-                        <div class="server-conteudo">
-                            <div class="page-title">
-                                <div class="pesquisar">
-                                    <div class="user-title">
-                                        <h1>Pesquisar Servidor</h1>
-                                    </div>
-                                    <div class="search-area">
-                                        <input type="text" id="input_pesquisa"
-                                            placeholder="Insira o nome do servidor">
-
-                                        <button onclick="Pesquisar()">
-                                            <i class="ph ph-magnifying-glass" style="font-size: 22px;"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="filter">
-                                <select name="filtro" id="filtroServidores"
-                                    onchange="adicionarFiltroServidor()">
-                                    <option value="todos">Todos os servidores</option>
-                                    <option value="alertas">Em alertas</option>
-                                    <option value="ativos">Ativos</option>
-                                    <option value="inativos">Inativos</option>
-                                </select>
-                            </div>
-
-                            <div class="data">
-                                <p>Última atualização:</p>
-                            </div>
-
-                            <div class="server-scroll">
-                                <div class="conteiner-box" id="listaServidores">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="alert">
-                        <h2>Alertas de Hoje</h2>
-                        <div class="filter2">
-                            <select name="filtro" id="filtroAlertas"
-                                onchange="adicionarFiltroAlertas()">
-                                <option value="todos">Todos os alertas</option>
-                            </select>
-                        </div>
-                        <div class="alert-scroll" id="listaAlertas">
-                        </div>
-                    </div>
-                </div>
+            <div class="tooltip">
+              Quantidade de servidores ativos em relação ao total
+              de servidores cadastrados na empresa.
             </div>
+          </div>
+
+          <div class="kpi alerta quantitativa">
+            <div>
+              <h2>Servidores em Alertas</h2>
+              <i class="ph ph-warning" style="font-size: 32px;"></i>
+            </div>
+
+            <span id="kpiServidoresAlertas">0/0 ativos</span>
+
+            <div class="tooltip">
+              Quantidade de servidores em alertas
+              em relação ao total de servidores ativos.
+            </div>
+          </div>
+
+          <div class="kpi perigo qualitativa">
+            <div>
+              <h2>Menor Eficiência</h2> <!-- Maior perda de pacotes -->
+              <i class="ph ph-lightning-slash" style="font-size: 32px;"></i>
+            </div>
+
+            <span id="kpiMenorEficiencia">-</span>
+
+            <div class="tooltip">
+              Identifica o servidor que apresenta o menor índice de eficiência.
+              Aquele que está tendo mais perda de pacotes.
+            </div>
+          </div>
+
+          <div class="kpi perigo qualitativa">
+            <div>
+              <h2>Menor disponibilidade de Recursos</h2>
+              <i class="ph ph-thermometer-hot" style="font-size: 32px;"></i>
+            </div>
+
+            <span id="kpiMaiorTemperatura">-</span>
+
+            <div class="tooltip">
+              Indica o servidor com a menor disponibilidade de recursos, aquele
+              com maiores valores de CPU, RAM e Disco.
+            </div>
+          </div>
         </div>
-    </main>
+
+        <div class="dados">
+          <div class="server">
+            <div class="server-conteudo">
+              <div class="page-title">
+                <div class="pesquisar">
+                  <div class="user-title">
+                    <h1>Pesquisar Servidor</h1>
+                  </div>
+                  <div class="search-area">
+                    <input type="text" id="input_pesquisa" placeholder="Insira o nome do servidor">
+
+                    <button onclick="Pesquisar()">
+                      <i class="ph ph-magnifying-glass" style="font-size: 22px;"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="filter">
+                <select name="filtro" id="filtroServidores" onchange="adicionarFiltroServidor()">
+                  <option value="todos">Todos os servidores</option>
+                  <option value="alertas">Em alertas</option>
+                  <option value="ativos">Ativos</option>
+                  <option value="inativos">Inativos</option>
+                </select>
+              </div>
+
+              <div class="data">
+                <p>Última atualização:</p>
+              </div>
+
+              <div class="server-scroll">
+                <div class="conteiner-box" id="listaServidores">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert">
+            <h2>Alertas de Hoje</h2>
+            <div class="filter2">
+              <select name="filtro" id="filtroAlertas" onchange="adicionarFiltroAlertas()">
+                <option value="todos">Todos os alertas</option>
+              </select>
+            </div>
+            <div class="alert-scroll" id="listaAlertas">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
 </body>
+
 </html>

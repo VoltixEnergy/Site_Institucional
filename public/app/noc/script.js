@@ -1,4 +1,4 @@
-const URL_API = "http://localhost:8080";
+const URL_API = "http://18.206.52.180:8080";
 
 const ID_EMPRESA = new URLSearchParams(window.location.search).get("empresaId") || sessionStorage.getItem("ID_EMPRESA");
 const URL_DASHBOARD = `${URL_API}/nocDashboard/dadosAtuais`;
@@ -373,7 +373,7 @@ function criarComponente(servidor) {
     var ClassePerdido = classificarMetrica(perdido, servidor, ["perdido"]);
 
     return `
-        <div class="box" onclick="redirecionar('${servidor.id}')">
+        <div class="box cursor-pointer" onclick="redirecionar('${servidor.id}')">
 
             <div class="status-box">
                 <span class="${classeStatus}"></span>
