@@ -1,4 +1,4 @@
-const URL_API = "http://localhost:8080";
+const URL_API = "http://18.206.52.180:8080";
 
 const ID_EMPRESA = new URLSearchParams(window.location.search).get("empresaId") || sessionStorage.getItem("ID_EMPRESA");
 const URL_DASHBOARD = `${URL_API}/nocDashboard/dadosAtuais`;
