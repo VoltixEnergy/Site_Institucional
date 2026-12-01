@@ -376,15 +376,14 @@ body{
 
 .server-dados .ordem span:first-child {
     font-size: 11px;
-    color: green;
+    color: var(--slate-700);
     font-weight: normal;
     margin: 0;
 }
 
 .server-dados .ordem span:last-child {
     font-size: 11px;
-    color: green;
-    font-weight: normal;
+    font-weight: 600;
     margin: 0;
 }
 
