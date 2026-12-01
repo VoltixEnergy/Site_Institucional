@@ -204,34 +204,28 @@ const codeUserEmailBody = `
   </html>
 `
 
-const sendVerificationCode = async (email, code, companyName, role) => {
+const sendVerificationCode = async (email, code, companyName, roleLabel) => {
   const now = new Date()
   const expiresIn = 15
-  
-  const roleHash = {
-    0: "Novo parceiro",
-    1: "Gestor TI",
-    2: "Analista NOC",
-  }
 
   try {
     let bodyFormatted = codeUserEmailBody
         .replaceAll("{{confirmation_code}}", code)
-        .replaceAll("{{message}}", `Olá. Seja bem-vindo a Voltix! Utilize o código abaixo para criar sua conta atrelada à empresa <strong style="color:#93c5fd;">${companyName}</strong> com cargo de <strong style="color:#93c5fd;">${roleHash[role]}</strong>.`)
+        .replaceAll("{{message}}", `Olá. Seja bem-vindo a Voltix! Utilize o código abaixo para criar sua conta atrelada à empresa <strong style="color:#93c5fd;">${companyName}</strong> com cargo de <strong style="color:#93c5fd;">${roleLabel}</strong>.`)
         .replaceAll("{{expires_in}}", expiresIn)
         .replaceAll("{{year}}", now.getFullYear())
 
     for (let i = 0; i < 6; i++)
       bodyFormatted = bodyFormatted.replaceAll(`{{digit_${i+1}}}`, code[i])
 
-      const infoEmail = await transporter.sendMail({
-        from: '"Voltix" <' + process.env.SMTP_USER +'>',
-        to: email,
-        subject: "Seu código de verificação - Voltix",
-        html: bodyFormatted
-      });
+    const infoEmail = await transporter.sendMail({
+      from: '"Voltix" <' + process.env.SMTP_USER +'>',
+      to: email,
+      subject: "Seu código de verificação - Voltix",
+      html: bodyFormatted
+    });
 
-      return infoEmail;
+    return infoEmail;
   } catch (e) {
     console.error(e)
     return null;

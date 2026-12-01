@@ -55,9 +55,9 @@ async function entrar() {
             if (json.data.cargo == 1)
               window.location = "../app";
             if (json.data.cargo == 2)
-              window.location = "../noc";
+              window.location = "../app/noc";
             if (json.data.cargo == 3)
-              window.location = "../observability";
+              window.location = "../app/observability";
 
             } else {
 
