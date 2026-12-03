@@ -383,8 +383,7 @@ body{
 
 .server-dados .ordem span:last-child {
     font-size: 11px;
-    color: green;
-    font-weight: normal;
+    font-weight: 600;
     margin: 0;
 }
 
@@ -416,19 +415,24 @@ body{
 }
 
 
-.metrica-ideal {
+/* Aplicadas no .ordem: pintam o nome do componente e o valor */
+.metrica-ideal,
+.metrica-ideal span {
     color: var(--safe) !important;
 }
 
-.metrica-baixa {
-    color: var(--blue-900) !important;
+.metrica-baixa,
+.metrica-baixa span {
+    color: var(--blue-500) !important;
 }
 
-.metrica-alerta {
+.metrica-alerta,
+.metrica-alerta span {
     color: var(--orange-400) !important;
 }
 
-.metrica-perigo {
+.metrica-perigo,
+.metrica-perigo span {
     color: var(--danger) !important;
 }
 
@@ -500,7 +504,7 @@ body{
     flex-direction: column;
     gap: 10px;
     width: 100%;
-    min-height: 105px;
+    min-height: 115px;
     height: auto;
     padding: 14px;
     border: 1px solid;

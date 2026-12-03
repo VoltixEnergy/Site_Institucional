@@ -139,9 +139,36 @@ function desenharGrafico() {
         y: { min: 0, max: 100, ticks: { callback: (v) => v + "%" } },
         x: { ticks: { maxTicksLimit: 10, maxRotation: 0, autoSkip: false } },
       },
-      plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8 } } },
+      plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 44, boxHeight: 10, padding: 16, generateLabels: gerarLegenda } } },
     },
   });
+}
+
+// Desenha o risquinho da legenda: linha cheia (medido) ou pontilhada (previsto).
+function desenharRisco(cor, pontilhado) {
+  const c = document.createElement("canvas");
+  c.width = 24;
+  c.height = 10;
+  const ctx = c.getContext("2d");
+  ctx.strokeStyle = cor;
+  ctx.lineWidth = 2;
+  if (pontilhado) ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  ctx.moveTo(0, 5);
+  ctx.lineTo(24, 5);
+  ctx.stroke();
+  return c;
+}
+
+// Pega a legenda padrão do Chart.js e troca a bolinha pelo risquinho de cada linha.
+function gerarLegenda(chart) {
+  const itens = Chart.defaults.plugins.legend.labels.generateLabels(chart);
+  for (let i = 0; i < itens.length; i++) {
+    const dataset = chart.data.datasets[itens[i].datasetIndex];
+    const pontilhado = Array.isArray(dataset.borderDash) && dataset.borderDash.length > 0;
+    itens[i].pointStyle = desenharRisco(dataset.borderColor, pontilhado);
+  }
+  return itens;
 }
 
 // KPIs de CPU, RAM e disco: o valor previsto no FIM do cenário, do que está selecionado.
@@ -173,10 +200,11 @@ function mostrarServidores() {
   const corpo = document.getElementById("corpoServidores");
   corpo.innerHTML = "";
 
-  // nomes dos servidores que têm algum alerta previsto
+  // servidores que têm algum alerta previsto
   const emAlerta = {};
   for (let i = 0; i < cenario().alertas.length; i++) {
-    emAlerta[cenario().alertas[i].servidor] = true;
+    const alerta = cenario().alertas[i];
+    emAlerta[alerta.servidor_id || alerta.servidor] = true;   // o JSON novo traz servidor_id (MAC) e servidor (nome)
   }
 
   const linhas = [{ id: "todos", nome: "Todos (média)" }].concat(servidores);
@@ -191,7 +219,7 @@ function mostrarServidores() {
     botao.className = "botao-servidor";
     botao.textContent = s.nome;
     botao.addEventListener("click", () => selecionarServidor(s.id));
-    if (s.id !== "todos" && emAlerta[s.nome]) {
+    if (s.id !== "todos" && (emAlerta[s.id] || emAlerta[s.nome])) {
       const marca = document.createElement("i");
       marca.className = "ph ph-warning marca-alerta";
       marca.title = "Alerta previsto";
@@ -406,6 +434,10 @@ function criarNavbar () {
       <a href="../predict/" class="item active">
         <i class="ph ph-trend-up"></i>
       </a>
+      <a href="../alerts/" class="item active">
+        <i class="ph ph-warning"></i>
+      </a>
+
     `
 
     desktop = `
@@ -416,6 +448,10 @@ function criarNavbar () {
       <a href="../predict/" class="item active" id="navPredict">
         <i class="ph ph-trend-up"></i>
         Previsão
+      </a>
+      <a href="../alerts" class="item " id="navAlert">
+        <i class="ph ph-warning"></i>
+        Alertas
       </a>
     `
   }

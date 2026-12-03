@@ -551,3 +551,63 @@
 
 
 }
+
+/* ===============================
+   DESKTOP: TUDO DENTRO DA TELA (SEM SCROLL)
+================================ */
+
+@media (min-width: 769px) {
+
+    /* A página ocupa exatamente a altura da janela */
+    .container {
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    /* O conteúdo pega toda a altura que sobra abaixo do título e do seletor.
+       4 linhas: título (h2), cards, "Comparação entre Coletas" (h3) e gráfico.
+       O gráfico fica com o espaço restante. */
+    .conteudo {
+        flex: 1;
+        min-height: 0;
+        row-gap: 0;
+        grid-template-rows: auto auto auto minmax(0, 1fr);
+        align-items: stretch;
+    }
+
+    /* Hardware e Rede compartilham as linhas do .conteudo (subgrid),
+       então cards, títulos e gráficos ficam sempre alinhados entre as colunas */
+    .hardware,
+    .rede {
+        display: grid;
+        grid-row: 1 / span 4;
+        grid-template-rows: subgrid;
+        row-gap: 0;
+        min-height: 0;
+    }
+
+    .alteracoes {
+        grid-row: 1 / span 4;
+        overflow-y: auto;
+        max-height: 100%;
+    }
+
+    .hardware h2,
+    .rede h2 {
+        margin: 0 0 10px;
+    }
+
+    .hardware > h3,
+    .rede > h3 {
+        margin: 12px 0 8px;
+    }
+
+    /* Gráfico ocupa o resto da coluna em vez de ter altura fixa */
+    .grafico {
+        height: auto;
+        min-height: 0;
+        padding: 0;
+    }
+}

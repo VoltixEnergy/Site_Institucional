@@ -58,7 +58,7 @@ const dois = (n) => String(n).padStart(2, "0");
 
 async function buscarInstancias(empresaId) {
   const query = `
-    SELECT id, endereco_mac FROM voltix.instancia
+    SELECT id, endereco_mac, nome FROM voltix.instancia
     WHERE empresa_id = ? AND deletado_em IS NULL
     ORDER BY id
   `;
@@ -68,7 +68,7 @@ async function buscarInstancias(empresaId) {
 
 async function buscarInstanciaPorId(instanciaId, empresaId) {
   const query = `
-    SELECT id, endereco_mac FROM voltix.instancia
+    SELECT id, endereco_mac, nome FROM voltix.instancia
     WHERE id = ? AND empresa_id = ? AND deletado_em IS NULL
   `;
 

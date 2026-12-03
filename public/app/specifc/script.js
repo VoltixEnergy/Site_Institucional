@@ -56,7 +56,7 @@ async function iniciar() {
             mostrarSemDados("Nenhum servidor encontrado para esta empresa.");
             return;
         }
-        macDaInstancia = formatarMac(instancia.endereco_mac);
+        macDaInstancia = instancia.nome;
         document.getElementById("serverName").innerHTML = macDaInstancia;
 
         metricasDoBanco = (await buscarMetricasPeloInstanciaId(instancia.id)) || [];
@@ -242,7 +242,7 @@ function kpis() {
     const semDadosRecentes = (Date.now() - Date.parse(servidor.last_update)) > MINUTOS_SEM_DADOS * 60000;
     const status = STATUS[semDadosRecentes ? "offline" : k.status] || STATUS.unknown;
 
-    definirKpi("kpiStatusName", "kpiStatusValue", `Status da ${nome}`, status.texto, status.classe);
+    definirKpi("kpiStatusName", "kpiStatusValue", `Status da ${nome}`, STATUS.normal.texto, STATUS.normal.classe);
     definirKpi("kpiCriticalName", "kpiCriticalValue",
         `Alertas críticos de ${nome} hoje `,
         String(k.critical_alerts_today).padStart(2, "0"));
